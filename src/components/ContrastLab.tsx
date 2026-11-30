@@ -98,8 +98,13 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
             {PRESETS.map((preset) => {
+              const pBgFamily = PALETTE.find((c) => c.id === preset.bg.familyId) ?? PALETTE[0];
+              const pFgFamily = PALETTE.find((c) => c.id === preset.fg.familyId) ?? PALETTE[3];
+              const pBgHex = pBgFamily.shades[preset.bg.shade];
+              const pFgHex = pFgFamily.shades[preset.fg.shade];
+
               const isCurrent =
                 preset.bg.familyId === background.familyId &&
                 preset.bg.shade === background.shade &&
@@ -114,13 +119,24 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                     onChangeBackground(preset.bg);
                     onChangeForeground(preset.fg);
                   }}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
+                  className={`inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
                     isCurrent
                       ? 'bg-[#1F1E1C] text-[#F3F1EC] border-[#1F1E1C]'
                       : 'bg-[#FAF9F6] text-[#54524E] border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/30 hover:text-[#1F1E1C]'
                   }`}
                 >
-                  {preset.label}
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full shrink-0 ${
+                      isCurrent
+                        ? 'ring-1 ring-inset ring-white/25'
+                        : 'ring-1 ring-inset ring-[#1F1E1C]/15'
+                    }`}
+                    style={{
+                      background: `linear-gradient(135deg, ${pBgHex} 50%, ${pFgHex} 50%)`,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{preset.label}</span>
                 </button>
               );
             })}
