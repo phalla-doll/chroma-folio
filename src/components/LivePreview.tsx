@@ -88,7 +88,7 @@ export const LivePreview: React.FC = () => {
   ];
 
   return (
-    <section id="preview" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#DAD6CD]">
+    <section id="preview" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
@@ -103,7 +103,7 @@ export const LivePreview: React.FC = () => {
           </div>
 
           <div
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD] self-start md:self-auto"
+            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06] self-start md:self-auto"
             role="group"
             aria-label="Preview surface theme"
           >
@@ -118,9 +118,9 @@ export const LivePreview: React.FC = () => {
                 key={opt.id}
                 type="button"
                 onClick={() => setSurface(opt.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                   surface === opt.id
-                    ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                    ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                     : 'text-[#54524E] hover:text-[#1F1E1C]'
                 }`}
               >
@@ -166,11 +166,12 @@ export const LivePreview: React.FC = () => {
                   style={{
                     backgroundColor: isDark ? '#5878FA' : '#3A4FD1',
                     color: '#F4F7FF',
+                    outlineColor: isDark ? '#7E9AFF' : '#3A4FD1',
                   }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1] ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-[1.5px] focus-visible:outline-offset-[3px] ${
                     selectedAction === 'primary'
-                      ? 'ring-2 ring-offset-2 ring-[#3A4FD1]'
-                      : ''
+                      ? 'outline-[1.5px] outline-offset-[3px]'
+                      : 'outline-none'
                   }`}
                 >
                   {selectedAction === 'primary' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -182,11 +183,12 @@ export const LivePreview: React.FC = () => {
                   style={{
                     backgroundColor: '#E26648',
                     color: '#1F1E1C',
+                    outlineColor: '#E26648',
                   }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E26648] ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-[1.5px] focus-visible:outline-offset-[3px] ${
                     selectedAction === 'accent'
-                      ? 'ring-2 ring-offset-2 ring-[#E26648]'
-                      : ''
+                      ? 'outline-[1.5px] outline-offset-[3px]'
+                      : 'outline-none'
                   }`}
                 >
                   {selectedAction === 'accent' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -199,11 +201,12 @@ export const LivePreview: React.FC = () => {
                     backgroundColor: 'transparent',
                     borderColor: isDark ? '#F17771' : '#C23B38',
                     color: isDark ? '#F17771' : '#C23B38',
+                    outlineColor: isDark ? '#F17771' : '#C23B38',
                   }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border transition-opacity duration-150 hover:opacity-80 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23B38] ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border transition-opacity duration-150 hover:opacity-80 whitespace-nowrap cursor-pointer focus-visible:outline-[1.5px] focus-visible:outline-offset-[3px] ${
                     selectedAction === 'danger'
-                      ? 'ring-2 ring-offset-2 ring-[#C23B38]'
-                      : ''
+                      ? 'outline-[1.5px] outline-offset-[3px]'
+                      : 'outline-none'
                   }`}
                 >
                   {selectedAction === 'danger' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}

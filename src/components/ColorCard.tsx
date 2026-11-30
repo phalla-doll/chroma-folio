@@ -52,15 +52,15 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       id={`swatch-${family.id}`}
       className={`scroll-mt-24 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
-          ? 'border-[#3A4FD1] ring-2 ring-[#3A4FD1]/25'
-          : 'border-[#DAD6CD] hover:border-[#C1BDB5]'
+          ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
+          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
       }`}
     >
       {/* Hero Swatch Plate */}
       <div
         style={{ backgroundColor: active.hex, color: heroInk }}
         className={`relative px-6 pt-6 pb-6 min-h-[196px] flex flex-col justify-between transition-colors duration-200 border-b ${
-          isLightSwatch ? 'border-[#DAD6CD]/80' : 'border-black/10'
+          isLightSwatch ? 'border-[#1F1E1C]/[0.08]' : 'border-black/10'
         }`}
       >
         <div className="flex items-start justify-between gap-4">
@@ -89,10 +89,10 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedStep(family.mainShade)}
-                className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                   isLightSwatch
-                    ? 'hover:bg-black/8 focus-visible:outline-[#1F1E1C]'
-                    : 'hover:bg-white/15 focus-visible:outline-[#F3F1EC]'
+                    ? 'hover:bg-black/8 focus-visible:ring-[#1F1E1C]/40'
+                    : 'hover:bg-white/15 focus-visible:ring-[#F3F1EC]/60'
                 }`}
                 aria-label={`Reset to main shade ${family.mainShade}`}
                 title={`Reset to main shade (${family.mainShade})`}
@@ -110,10 +110,10 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                   'hero'
                 )
               }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                 isLightSwatch
-                  ? 'bg-[#1F1E1C]/10 hover:bg-[#1F1E1C]/18 text-[#1F1E1C] focus-visible:outline-[#1F1E1C]'
-                  : 'bg-[#F3F1EC]/16 hover:bg-[#F3F1EC]/26 text-[#F3F1EC] focus-visible:outline-[#F3F1EC]'
+                  ? 'bg-[#1F1E1C]/8 hover:bg-[#1F1E1C]/14 text-[#1F1E1C] focus-visible:ring-[#1F1E1C]/40'
+                  : 'bg-[#F3F1EC]/15 hover:bg-[#F3F1EC]/24 text-[#F3F1EC] focus-visible:ring-[#F3F1EC]/60'
               }`}
             >
               {recentCopiedKey === 'hero' ? (
@@ -149,7 +149,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         </div>
 
         <div
-          className="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-1.5"
+          className="grid grid-cols-5 sm:grid-cols-10 gap-2"
           role="group"
           aria-label={`${family.name} shade scale`}
         >
@@ -164,15 +164,15 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 key={step}
                 type="button"
                 onClick={() => handleSelectShade(step)}
-                className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1] rounded-md"
+                className="group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none rounded-md"
                 title={`${family.name} ${step} — ${hex} (click to inspect & copy)`}
               >
                 <span
                   style={{ backgroundColor: hex, color: cellInk }}
-                  className={`w-full h-11 rounded-md border flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 ${
+                  className={`w-full h-11 rounded-[7px] flex items-center justify-center transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
                     isSelected
-                      ? 'border-[#1F1E1C] ring-2 ring-offset-2 ring-offset-[#FAF9F6] ring-[#1F1E1C]'
-                      : 'border-[#1F1E1C]/15'
+                      ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                      : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
                   }`}
                 >
                   {isMain && (
@@ -199,13 +199,13 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       </div>
 
       {/* Specification Readout Table with hairline column dividers */}
-      <div className="border-t border-[#ECEBE8] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEBE8]">
+      <div className="border-t border-[#1F1E1C]/[0.07] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#1F1E1C]/[0.07]">
         <button
           type="button"
           onClick={() =>
             triggerCopy(active.hex, `${family.name} ${selectedStep} HEX`, active.hex, 'spec-hex')
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3A4FD1]"
+          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>HEX</span>
@@ -228,7 +228,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               'spec-rgb'
             )
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3A4FD1]"
+          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>RGB</span>
@@ -251,7 +251,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               'spec-oklch'
             )
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3A4FD1]"
+          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>OKLCH</span>
@@ -267,18 +267,18 @@ export const ColorCard: React.FC<ColorCardProps> = ({
 
       {/* Optional verification footnote directly above footer */}
       {activeNote && (
-        <div className="px-6 py-2 bg-[#EFEBE2]/65 border-t border-[#ECEBE8] text-[11px] text-[#54524E]">
+        <div className="px-6 py-2 bg-[#EFEBE2]/60 border-t border-[#1F1E1C]/[0.07] text-[11px] text-[#54524E]">
           Archival note: {activeNote}
         </div>
       )}
 
       {/* WCAG Contrast Verification Footer */}
-      <div className="mt-auto px-6 py-3.5 bg-[#F3F1EC]/70 border-t border-[#ECEBE8] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="mt-auto px-6 py-3.5 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {/* Contrast vs White (#FFFFFF) */}
           <div className="flex items-center gap-2">
             <span
-              className="inline-flex items-center justify-center w-6 h-6 rounded border border-[#DAD6CD] bg-white font-serif text-xs font-medium"
+              className="inline-flex items-center justify-center w-6 h-6 rounded ring-1 ring-inset ring-[#1F1E1C]/12 bg-white font-serif text-xs font-medium"
               style={{ color: active.hex }}
               aria-hidden="true"
             >
@@ -297,7 +297,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           {/* Contrast vs Dark (Graphite 900) */}
           <div className="flex items-center gap-2">
             <span
-              className="inline-flex items-center justify-center w-6 h-6 rounded border border-[#3B3A38] bg-[#1F1E1C] font-serif text-xs font-medium"
+              className="inline-flex items-center justify-center w-6 h-6 rounded ring-1 ring-inset ring-white/10 bg-[#1F1E1C] font-serif text-xs font-medium"
               style={{ color: active.hex }}
               aria-hidden="true"
             >
@@ -317,7 +317,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenInContrast(family.id, selectedStep)}
-          className="text-xs font-medium text-[#3A4FD1] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-sm"
+          className="text-xs font-medium text-[#3A4FD1] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] rounded-sm"
         >
           Test pairing →
         </button>

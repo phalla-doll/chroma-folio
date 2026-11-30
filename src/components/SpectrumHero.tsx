@@ -32,7 +32,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   };
 
   return (
-    <section id="top" className="pt-12 pb-12 sm:pt-16 sm:pb-16 border-b border-[#DAD6CD]">
+    <section id="top" className="pt-12 pb-12 sm:pt-16 sm:pb-16 border-b border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
@@ -66,11 +66,11 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
 
           {/* Right editorial readout synced to hovered spectrum plate */}
           <div className="lg:col-span-5 lg:pb-1">
-            <div className="border-t border-[#DAD6CD] pt-4">
+            <div className="border-t border-[#1F1E1C]/[0.09] pt-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3.5 min-w-0">
                   <span
-                    className="w-11 h-11 rounded-lg border border-[#1F1E1C]/15 shrink-0 mt-0.5 transition-colors duration-150"
+                    className="w-11 h-11 rounded-lg ring-1 ring-inset ring-[#1F1E1C]/10 shrink-0 mt-0.5 transition-colors duration-150"
                     style={{ backgroundColor: activeFamily.mainHex }}
                     aria-hidden="true"
                   />
@@ -99,7 +99,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handleBandCopy(e, activeFamily)}
-                  className="p-2.5 rounded-lg border border-[#DAD6CD] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C] transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  className="p-2.5 rounded-lg border border-[#1F1E1C]/[0.10] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C]/30 transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
                   aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
                   title={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
                 >
@@ -109,7 +109,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
 
               {/* 10-step mini ramp preview of hovered family */}
               <div
-                className="mt-3.5 grid grid-cols-10 h-2.5 rounded-sm overflow-hidden border border-[#1F1E1C]/10"
+                className="mt-3.5 grid grid-cols-10 h-2.5 rounded-sm overflow-hidden ring-1 ring-inset ring-[#1F1E1C]/10"
                 aria-hidden="true"
               >
                 {SHADE_STEPS.map((step) => (
@@ -127,7 +127,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         {/* Interactive 10-band architectural spectrum ribbon */}
         <div className="mt-10 sm:mt-12">
           <div
-            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#DAD6CD] bg-[#FAF9F6]"
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10] bg-[#FAF9F6]"
             role="list"
             aria-label="Ten core palette colors"
           >
@@ -150,13 +150,13 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                     }
                   }}
                   style={{ backgroundColor: family.mainHex, color: ink }}
-                  className="group relative h-28 sm:h-36 lg:h-42 p-3.5 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/8 last:border-r-0 transition-opacity duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3A4FD1]"
+                  className="group relative h-28 sm:h-36 lg:h-42 p-3.5 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
                 >
-                  {/* Crisp active top hairline indicator */}
+                  {/* Delicate active top hairline indicator */}
                   <span
                     style={{ backgroundColor: ink }}
-                    className={`absolute inset-x-0 top-0 h-[3px] transition-opacity duration-150 ${
-                      isActive ? 'opacity-85' : 'opacity-0'
+                    className={`absolute inset-x-0 top-0 h-[2px] transition-opacity duration-150 ${
+                      isActive ? 'opacity-75' : 'opacity-0'
                     }`}
                     aria-hidden="true"
                   />

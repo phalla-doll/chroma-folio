@@ -84,7 +84,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
   };
 
   return (
-    <section id="contrast" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#DAD6CD]">
+    <section id="contrast" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
@@ -114,10 +114,10 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                     onChangeBackground(preset.bg);
                     onChangeForeground(preset.fg);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
                     isCurrent
                       ? 'bg-[#1F1E1C] text-[#F3F1EC] border-[#1F1E1C]'
-                      : 'bg-[#FAF9F6] text-[#54524E] border-[#DAD6CD] hover:border-[#1F1E1C] hover:text-[#1F1E1C]'
+                      : 'bg-[#FAF9F6] text-[#54524E] border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/30 hover:text-[#1F1E1C]'
                   }`}
                 >
                   {preset.label}
@@ -129,7 +129,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Controls Column */}
-          <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#DAD6CD] p-6 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] p-6 flex flex-col justify-between gap-6">
             <div className="space-y-5">
               {/* Background Picker */}
               <div>
@@ -147,7 +147,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 <div className="relative flex items-center">
                   <span
-                    className="absolute left-3 w-4 h-4 rounded-xs border border-[#1F1E1C]/20 pointer-events-none"
+                    className="absolute left-3 w-4 h-4 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
                     style={{ backgroundColor: bgHex }}
                     aria-hidden="true"
                   />
@@ -161,7 +161,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         shade: nextFam.mainShade,
                       });
                     }}
-                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] appearance-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#1F1E1C]/[0.10] hover:border-[#1F1E1C]/[0.22] text-sm text-[#1F1E1C] appearance-none cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:border-[#3A4FD1]/60"
                   >
                     {PALETTE.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -177,7 +177,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-2.5 grid grid-cols-10 gap-1"
+                  className="mt-3 grid grid-cols-10 gap-1.5"
                   role="group"
                   aria-label="Background shade steps"
                 >
@@ -188,15 +188,15 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         key={s}
                         type="button"
                         onClick={() => onChangeBackground({ ...background, shade: s })}
-                        className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-xs"
+                        className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none rounded-xs"
                         title={`${bgFamily.name} ${s} (${bgFamily.shades[s]})`}
                       >
                         <span
                           style={{ backgroundColor: bgFamily.shades[s] }}
-                          className={`w-full h-6 rounded-xs border transition-transform duration-100 group-hover:-translate-y-0.5 ${
+                          className={`w-full h-6 rounded-[5px] transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
                             isSelected
-                              ? 'border-[#1F1E1C] ring-2 ring-offset-1 ring-offset-[#FAF9F6] ring-[#1F1E1C]'
-                              : 'border-[#1F1E1C]/15'
+                              ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
                           }`}
                         />
                         <span
@@ -216,7 +216,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                 <button
                   type="button"
                   onClick={handleSwap}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DAD6CD] bg-[#F3F1EC] hover:bg-[#EFEBE2] text-xs font-medium text-[#1F1E1C] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#1F1E1C]/[0.10] bg-[#F3F1EC] hover:bg-[#EFEBE2] hover:border-[#1F1E1C]/[0.18] text-xs font-medium text-[#1F1E1C] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6]"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   <span>Swap Foreground & Background</span>
@@ -239,7 +239,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 <div className="relative flex items-center">
                   <span
-                    className="absolute left-3 w-4 h-4 rounded-xs border border-[#1F1E1C]/20 pointer-events-none"
+                    className="absolute left-3 w-4 h-4 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
                     style={{ backgroundColor: fgHex }}
                     aria-hidden="true"
                   />
@@ -253,7 +253,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         shade: nextFam.mainShade,
                       });
                     }}
-                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] appearance-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#1F1E1C]/[0.10] hover:border-[#1F1E1C]/[0.22] text-sm text-[#1F1E1C] appearance-none cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:border-[#3A4FD1]/60"
                   >
                     {PALETTE.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -269,7 +269,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-2.5 grid grid-cols-10 gap-1"
+                  className="mt-3 grid grid-cols-10 gap-1.5"
                   role="group"
                   aria-label="Foreground shade steps"
                 >
@@ -280,15 +280,15 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         key={s}
                         type="button"
                         onClick={() => onChangeForeground({ ...foreground, shade: s })}
-                        className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-xs"
+                        className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none rounded-xs"
                         title={`${fgFamily.name} ${s} (${fgFamily.shades[s]})`}
                       >
                         <span
                           style={{ backgroundColor: fgFamily.shades[s] }}
-                          className={`w-full h-6 rounded-xs border transition-transform duration-100 group-hover:-translate-y-0.5 ${
+                          className={`w-full h-6 rounded-[5px] transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
                             isSelected
-                              ? 'border-[#1F1E1C] ring-2 ring-offset-1 ring-offset-[#FAF9F6] ring-[#1F1E1C]'
-                              : 'border-[#1F1E1C]/15'
+                              ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
                           }`}
                         />
                         <span
@@ -306,7 +306,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
             </div>
 
             {/* WCAG Ratio & Compliance Grid */}
-            <div className="pt-5 border-t border-[#ECEBE8]">
+            <div className="pt-5 border-t border-[#1F1E1C]/[0.07]">
               <div className="flex items-baseline justify-between mb-4">
                 <span className="text-xs text-[#686F76]">Computed Contrast Ratio</span>
                 <span className="font-mono text-3xl font-medium text-[#1F1E1C] tabular-nums">
@@ -318,7 +318,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                 {checks.map((item) => (
                   <div
                     key={item.label}
-                    className="flex items-center justify-between py-1.5 border-b border-[#ECEBE8]"
+                    className="flex items-center justify-between py-1.5 border-b border-[#1F1E1C]/[0.06]"
                   >
                     <span className="text-[#54524E]">{item.label}</span>
                     <span
@@ -342,7 +342,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
           {/* Live Specimen Preview */}
           <div
             style={{ backgroundColor: bgHex, color: fgHex }}
-            className="lg:col-span-7 rounded-xl border border-[#DAD6CD] p-8 sm:p-10 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
+            className="lg:col-span-7 rounded-xl border border-[#1F1E1C]/[0.10] p-8 sm:p-10 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
           >
             <div className="flex items-center justify-between text-xs opacity-80 font-mono tabular-nums">
               <span>

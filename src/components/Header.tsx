@@ -6,12 +6,12 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onJumpToExport }) => {
   return (
-    <header className="sticky top-0 z-40 bg-[#F3F1EC]/92 backdrop-blur-md border-b border-[#DAD6CD]">
+    <header className="sticky top-0 z-40 bg-[#F3F1EC]/92 backdrop-blur-md border-b border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#top"
-          className="font-serif text-xl font-medium tracking-tight text-[#1F1E1C] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3A4FD1] rounded-sm"
+          className="font-serif text-xl font-medium tracking-tight text-[#1F1E1C] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] rounded-sm"
         >
           Chroma Folio
         </a>

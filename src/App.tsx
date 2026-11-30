@@ -141,7 +141,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-3">
                 {/* Role Filter Tabs */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                   role="group"
                   aria-label="Filter color group"
                 >
@@ -156,9 +156,9 @@ export default function App() {
                       key={opt.id}
                       type="button"
                       onClick={() => setFilter(opt.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                         filter === opt.id
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                          ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                           : 'text-[#54524E] hover:text-[#1F1E1C]'
                       }`}
                     >
@@ -171,7 +171,7 @@ export default function App() {
                 <div className="inline-flex items-center gap-2">
                   <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
                   <div
-                    className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                    className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                     role="group"
                     aria-label="Copy format"
                   >
@@ -180,9 +180,9 @@ export default function App() {
                         key={fmt.id}
                         type="button"
                         onClick={() => setCopyFormat(fmt.id)}
-                        className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                        className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                           copyFormat === fmt.id
-                            ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                            ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                             : 'text-[#54524E] hover:text-[#1F1E1C]'
                         }`}
                       >
@@ -194,16 +194,16 @@ export default function App() {
 
                 {/* View Mode Toggle */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                   role="group"
                   aria-label="Gallery view mode"
                 >
                   <button
                     type="button"
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'cards'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
                     }`}
                     aria-label="Specimen cards view"
@@ -214,9 +214,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setViewMode('matrix')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'matrix'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
                     }`}
                     aria-label="Compact matrix view"
@@ -264,7 +264,7 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#DAD6CD] py-10">
+      <footer className="border-t border-[#1F1E1C]/[0.08] py-10">
         <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#686F76]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-serif text-sm text-[#1F1E1C]">Chroma Folio</span>
@@ -301,9 +301,9 @@ export default function App() {
         }`}
       >
         {toast && (
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] border border-[#3C3A36] shadow-lg max-w-sm">
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] ring-1 ring-white/[0.10] shadow-lg max-w-sm">
             <span
-              className="w-5 h-5 rounded-md border border-white/20 shrink-0"
+              className="w-5 h-5 rounded-[5px] ring-1 ring-inset ring-white/20 shrink-0"
               style={{ backgroundColor: toast.hex }}
               aria-hidden="true"
             />

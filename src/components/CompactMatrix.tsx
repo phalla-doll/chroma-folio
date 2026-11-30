@@ -29,12 +29,12 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
   const inspected = getShadeValues(inspectedFamily, inspectedStep);
 
   return (
-    <div className="rounded-xl bg-[#FAF9F6] border border-[#DAD6CD] overflow-hidden">
+    <div className="rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] overflow-hidden">
       {/* Live Inspector Strip */}
-      <div className="px-6 py-3.5 bg-[#F3F1EC]/75 border-b border-[#DAD6CD] flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div className="px-6 py-3.5 bg-[#F3F1EC]/70 border-b border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="w-6 h-6 rounded-md border border-[#1F1E1C]/15 shrink-0 transition-colors duration-100"
+            className="w-6 h-6 rounded-md ring-1 ring-inset ring-[#1F1E1C]/12 shrink-0 transition-colors duration-100"
             style={{ backgroundColor: inspected.hex }}
             aria-hidden="true"
           />
@@ -68,7 +68,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
       <div className="overflow-x-auto">
         <div className="min-w-[880px] p-6">
           {/* Column headers */}
-          <div className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2 pb-3 border-b border-[#ECEBE8] items-center">
+          <div className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2.5 pb-3 border-b border-[#1F1E1C]/[0.07] items-center">
             <div className="text-xs font-medium text-[#686F76]">Scale / Role</div>
             {SHADE_STEPS.map((step) => (
               <div
@@ -81,11 +81,11 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
           </div>
 
           {/* Rows */}
-          <div className="divide-y divide-[#ECEBE8]">
+          <div className="divide-y divide-[#1F1E1C]/[0.06]">
             {families.map((family) => (
               <div
                 key={family.id}
-                className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2 py-3 items-center"
+                className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2.5 py-3 items-center"
               >
                 <div className="pr-2 min-w-0">
                   <div className="font-serif text-base text-[#1F1E1C] leading-tight truncate">
@@ -115,10 +115,10 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                         )
                       }
                       style={{ backgroundColor: hex, color: ink }}
-                      className={`group relative h-12 rounded-md border flex flex-col items-center justify-center cursor-pointer transition-transform duration-150 hover:scale-[1.04] hover:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1] ${
+                      className={`group relative h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 hover:scale-[1.03] hover:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
                         isMain
-                          ? 'border-[#1F1E1C] ring-2 ring-offset-1 ring-offset-[#FAF9F6] ring-[#1F1E1C]/25'
-                          : 'border-[#1F1E1C]/12'
+                          ? 'ring-[1.5px] ring-[#1F1E1C]/50 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                          : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
                       }`}
                       title={`Copy ${family.name} ${step} (${hex})`}
                     >
@@ -127,7 +127,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                       </span>
                       {isMain && (
                         <span
-                          className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+                          className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full opacity-90"
                           style={{ backgroundColor: ink }}
                           aria-label="Main shade"
                         />
