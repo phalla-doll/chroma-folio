@@ -164,7 +164,7 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
                     onChangeMode(option.id);
                     setOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                  className={`group w-full text-left px-3 py-2.5 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                     isSelected
                       ? 'bg-[#F3F1EC] ring-1 ring-inset ring-[#1F1E1C]/[0.08]'
                       : 'hover:bg-[#F3F1EC]/75'
@@ -183,16 +183,20 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
                       )}
                     </div>
 
-                    {/* Simulated 5-dot semantic preview */}
+                    {/* Overlapping 5-dot semantic preview */}
                     <div
-                      className="flex items-center gap-1 shrink-0"
+                      className="flex items-center -space-x-1 shrink-0"
                       aria-hidden="true"
                       title={`Preview of semantic colors under ${option.label}`}
                     >
                       {PREVIEW_ANCHORS.map((anchor) => (
                         <span
                           key={anchor.name}
-                          className="w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15"
+                          className={`w-3 h-3 rounded-full ring-[1.5px] transition-colors duration-150 shadow-[inset_0_0_0_0.5px_rgba(31,30,28,0.14)] ${
+                            isSelected
+                              ? 'ring-[#F3F1EC]'
+                              : 'ring-[#FAF9F6] group-hover:ring-[#F5F3EE]'
+                          }`}
                           style={{
                             backgroundColor: simulateHex(anchor.hex, option.id),
                           }}
