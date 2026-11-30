@@ -4,6 +4,7 @@ import {
   ColorFamily,
   CopyFormat,
   PALETTE,
+  SHADE_STEPS,
   formatCopyValue,
   getReadableInk,
 } from '../data/palette';
@@ -31,10 +32,10 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   };
 
   return (
-    <section id="top" className="pt-12 pb-10 sm:pt-16 sm:pb-14 border-b border-[#DAD6CD]">
+    <section id="top" className="pt-12 pb-12 sm:pt-16 sm:pb-16 border-b border-[#DAD6CD]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#686F76] mb-4">
               <span>Color Architecture</span>
               <span aria-hidden="true">·</span>
@@ -52,7 +53,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
               </a>
             </div>
 
-            <h1 className="font-serif text-[clamp(2.35rem,4.5vw,3.85rem)] font-normal leading-[1.08] tracking-[-0.025em] text-[#1F1E1C] [text-wrap:balance]">
+            <h1 className="font-serif text-[clamp(2.35rem,4.5vw,3.85rem)] font-normal leading-[1.06] tracking-[-0.025em] text-[#1F1E1C] [text-wrap:balance]">
               A quiet, tactile ten-color design system.
             </h1>
 
@@ -64,34 +65,61 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
           </div>
 
           {/* Right editorial readout synced to hovered spectrum plate */}
-          <div className="lg:col-span-4 lg:pb-1">
-            <div className="border-t border-[#DAD6CD] pt-4 flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-xs text-[#686F76]">
-                  <span className="font-mono tabular-nums">{activeFamily.index}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{activeFamily.role}</span>
+          <div className="lg:col-span-5 lg:pb-1">
+            <div className="border-t border-[#DAD6CD] pt-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span
+                    className="w-11 h-11 rounded-lg border border-[#1F1E1C]/15 shrink-0 mt-0.5 transition-colors duration-150"
+                    style={{ backgroundColor: activeFamily.mainHex }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-[#686F76]">
+                      <span className="font-mono tabular-nums">{activeFamily.index}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{activeFamily.role}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">{activeFamily.token}</span>
+                    </div>
+                    <div className="mt-0.5 flex items-baseline gap-2.5">
+                      <span className="font-serif text-2xl text-[#1F1E1C] leading-tight">
+                        {activeFamily.name}
+                      </span>
+                      <span className="font-mono text-xs font-medium text-[#1F1E1C] tabular-nums">
+                        {activeFamily.mainHex}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-[#686F76] tabular-nums truncate">
+                      oklch({activeFamily.mainOklch}) · rgb({activeFamily.mainRgb})
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-1 flex items-baseline gap-2.5">
-                  <span className="font-serif text-2xl text-[#1F1E1C]">{activeFamily.name}</span>
-                  <span className="font-mono text-xs text-[#686F76] tabular-nums">
-                    {activeFamily.token}
-                  </span>
-                </div>
-                <div className="mt-1.5 font-mono text-xs text-[#54524E] tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span>{activeFamily.mainHex}</span>
-                  <span className="text-[#888681]">oklch({activeFamily.mainOklch})</span>
-                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => handleBandCopy(e, activeFamily)}
+                  className="p-2.5 rounded-lg border border-[#DAD6CD] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C] transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
+                  title={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={(e) => handleBandCopy(e, activeFamily)}
-                className="p-2.5 rounded-lg border border-[#DAD6CD] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C] transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
-                aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
-                title="Copy active format"
+
+              {/* 10-step mini ramp preview of hovered family */}
+              <div
+                className="mt-3.5 grid grid-cols-10 h-2.5 rounded-sm overflow-hidden border border-[#1F1E1C]/10"
+                aria-hidden="true"
               >
-                <Copy className="w-4 h-4" />
-              </button>
+                {SHADE_STEPS.map((step) => (
+                  <span
+                    key={step}
+                    style={{ backgroundColor: activeFamily.shades[step] }}
+                    className="h-full"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -99,7 +127,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         {/* Interactive 10-band architectural spectrum ribbon */}
         <div className="mt-10 sm:mt-12">
           <div
-            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#DAD6CD]"
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#DAD6CD] bg-[#FAF9F6]"
             role="list"
             aria-label="Ten core palette colors"
           >
@@ -122,27 +150,36 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                     }
                   }}
                   style={{ backgroundColor: family.mainHex, color: ink }}
-                  className={`group relative h-28 sm:h-36 lg:h-40 p-3.5 flex flex-col justify-between cursor-pointer transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#3A4FD1] ${
-                    isActive ? 'z-10' : ''
-                  }`}
+                  className="group relative h-28 sm:h-36 lg:h-42 p-3.5 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/8 last:border-r-0 transition-opacity duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3A4FD1]"
                 >
-                  <div className="flex items-center justify-between">
+                  {/* Crisp active top hairline indicator */}
+                  <span
+                    style={{ backgroundColor: ink }}
+                    className={`absolute inset-x-0 top-0 h-[3px] transition-opacity duration-150 ${
+                      isActive ? 'opacity-85' : 'opacity-0'
+                    }`}
+                    aria-hidden="true"
+                  />
+
+                  <div className="flex items-center justify-between gap-1">
                     <span className="font-mono text-[11px] opacity-75 tabular-nums">
                       {family.index}
                     </span>
                     <ArrowDownRight
-                      className={`w-3.5 h-3.5 transition-opacity duration-150 ${
-                        isActive ? 'opacity-90' : 'opacity-0 group-hover:opacity-80'
+                      className={`w-3.5 h-3.5 shrink-0 transition-all duration-150 ${
+                        isActive
+                          ? 'opacity-95 translate-x-0 translate-y-0'
+                          : 'opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0'
                       }`}
                     />
                   </div>
 
-                  <div>
-                    <div className="text-sm font-semibold leading-tight tracking-tight">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold leading-tight tracking-tight truncate">
                       {family.name}
                     </div>
-                    <div className="text-[11px] opacity-75 mt-0.5">{family.role}</div>
-                    <div className="font-mono text-[11px] opacity-85 mt-1.5 tabular-nums">
+                    <div className="text-[11px] opacity-75 mt-0.5 truncate">{family.role}</div>
+                    <div className="font-mono text-[11px] opacity-85 mt-1.5 tabular-nums truncate">
                       {family.mainHex}
                     </div>
                   </div>
@@ -150,10 +187,16 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-[#686F76]">
-            Select any band above to inspect its full 50–900 shade scale, or click any swatch below
-            to copy immediately.
-          </p>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#686F76]">
+            <span>
+              Hover to preview each chromatic scale · Select any plate to jump to its 50–900
+              specimen.
+            </span>
+            <span className="font-mono tabular-nums text-[#888681]">
+              50 → 900 · 10 steps per scale
+            </span>
+          </div>
         </div>
       </div>
     </section>

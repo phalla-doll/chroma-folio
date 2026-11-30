@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, ChevronDown, XCircle } from 'lucide-react';
 import {
   PALETTE,
   SHADE_STEPS,
@@ -130,7 +130,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Controls Column */}
           <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#DAD6CD] p-6 flex flex-col justify-between gap-6">
-            <div className="space-y-6">
+            <div className="space-y-5">
               {/* Background Picker */}
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -144,7 +144,13 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                     --{bgFamily.id}-{background.shade} · {bgHex}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+
+                <div className="relative flex items-center">
+                  <span
+                    className="absolute left-3 w-4 h-4 rounded-xs border border-[#1F1E1C]/20 pointer-events-none"
+                    style={{ backgroundColor: bgHex }}
+                    aria-hidden="true"
+                  />
                   <select
                     id="bg-family-select"
                     value={background.familyId}
@@ -155,7 +161,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         shade: nextFam.mainShade,
                       });
                     }}
-                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] appearance-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
                   >
                     {PALETTE.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -163,28 +169,50 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                       </option>
                     ))}
                   </select>
+                  <ChevronDown
+                    className="w-4 h-4 text-[#686F76] absolute right-3 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                </div>
 
-                  <select
-                    aria-label="Background shade"
-                    value={background.shade}
-                    onChange={(e) =>
-                      onChangeBackground({
-                        ...background,
-                        shade: Number(e.target.value) as ShadeStep,
-                      })
-                    }
-                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm font-mono text-[#1F1E1C] tabular-nums focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
-                  >
-                    {SHADE_STEPS.map((s) => (
-                      <option key={s} value={s}>
-                        {s} — {bgFamily.shades[s]}
-                      </option>
-                    ))}
-                  </select>
+                {/* Direct 10-step shade scrubber */}
+                <div
+                  className="mt-2.5 grid grid-cols-10 gap-1"
+                  role="group"
+                  aria-label="Background shade steps"
+                >
+                  {SHADE_STEPS.map((s) => {
+                    const isSelected = s === background.shade;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => onChangeBackground({ ...background, shade: s })}
+                        className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-xs"
+                        title={`${bgFamily.name} ${s} (${bgFamily.shades[s]})`}
+                      >
+                        <span
+                          style={{ backgroundColor: bgFamily.shades[s] }}
+                          className={`w-full h-6 rounded-xs border transition-transform duration-100 group-hover:-translate-y-0.5 ${
+                            isSelected
+                              ? 'border-[#1F1E1C] ring-2 ring-offset-1 ring-offset-[#FAF9F6] ring-[#1F1E1C]'
+                              : 'border-[#1F1E1C]/15'
+                          }`}
+                        />
+                        <span
+                          className={`font-mono text-[9px] tabular-nums leading-none ${
+                            isSelected ? 'text-[#1F1E1C] font-medium' : 'text-[#888681]'
+                          }`}
+                        >
+                          {s}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="flex items-center justify-center">
+              <div className="flex items-center justify-center py-0.5">
                 <button
                   type="button"
                   onClick={handleSwap}
@@ -208,7 +236,13 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                     --{fgFamily.id}-{foreground.shade} · {fgHex}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+
+                <div className="relative flex items-center">
+                  <span
+                    className="absolute left-3 w-4 h-4 rounded-xs border border-[#1F1E1C]/20 pointer-events-none"
+                    style={{ backgroundColor: fgHex }}
+                    aria-hidden="true"
+                  />
                   <select
                     id="fg-family-select"
                     value={foreground.familyId}
@@ -219,7 +253,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         shade: nextFam.mainShade,
                       });
                     }}
-                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                    className="w-full h-10 pl-9 pr-9 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] appearance-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
                   >
                     {PALETTE.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -227,24 +261,46 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                       </option>
                     ))}
                   </select>
+                  <ChevronDown
+                    className="w-4 h-4 text-[#686F76] absolute right-3 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                </div>
 
-                  <select
-                    aria-label="Foreground shade"
-                    value={foreground.shade}
-                    onChange={(e) =>
-                      onChangeForeground({
-                        ...foreground,
-                        shade: Number(e.target.value) as ShadeStep,
-                      })
-                    }
-                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm font-mono text-[#1F1E1C] tabular-nums focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
-                  >
-                    {SHADE_STEPS.map((s) => (
-                      <option key={s} value={s}>
-                        {s} — {fgFamily.shades[s]}
-                      </option>
-                    ))}
-                  </select>
+                {/* Direct 10-step shade scrubber */}
+                <div
+                  className="mt-2.5 grid grid-cols-10 gap-1"
+                  role="group"
+                  aria-label="Foreground shade steps"
+                >
+                  {SHADE_STEPS.map((s) => {
+                    const isSelected = s === foreground.shade;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => onChangeForeground({ ...foreground, shade: s })}
+                        className="group flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-xs"
+                        title={`${fgFamily.name} ${s} (${fgFamily.shades[s]})`}
+                      >
+                        <span
+                          style={{ backgroundColor: fgFamily.shades[s] }}
+                          className={`w-full h-6 rounded-xs border transition-transform duration-100 group-hover:-translate-y-0.5 ${
+                            isSelected
+                              ? 'border-[#1F1E1C] ring-2 ring-offset-1 ring-offset-[#FAF9F6] ring-[#1F1E1C]'
+                              : 'border-[#1F1E1C]/15'
+                          }`}
+                        />
+                        <span
+                          className={`font-mono text-[9px] tabular-nums leading-none ${
+                            isSelected ? 'text-[#1F1E1C] font-medium' : 'text-[#888681]'
+                          }`}
+                        >
+                          {s}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -258,7 +314,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                 {checks.map((item) => (
                   <div
                     key={item.label}
@@ -286,9 +342,9 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
           {/* Live Specimen Preview */}
           <div
             style={{ backgroundColor: bgHex, color: fgHex }}
-            className="lg:col-span-7 rounded-xl border border-[#DAD6CD] p-8 sm:p-10 flex flex-col justify-between transition-colors duration-200 min-h-[340px]"
+            className="lg:col-span-7 rounded-xl border border-[#DAD6CD] p-8 sm:p-10 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
           >
-            <div className="flex items-center justify-between text-xs opacity-75 font-mono tabular-nums">
+            <div className="flex items-center justify-between text-xs opacity-80 font-mono tabular-nums">
               <span>
                 {fgFamily.name} {foreground.shade} on {bgFamily.name} {background.shade}
               </span>
@@ -307,7 +363,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
             <div
               className="pt-6 flex flex-wrap items-center justify-between gap-4 border-t"
-              style={{ borderColor: `${fgHex}26` }}
+              style={{ borderColor: `${fgHex}28` }}
             >
               <div className="flex items-center gap-3">
                 <span

@@ -13,6 +13,36 @@ const FORMAT_TABS: { id: ExportFormat; label: string; ext: string; mime: string 
   { id: 'ts', label: 'TypeScript', ext: 'ts', mime: 'text/typescript' },
 ];
 
+const HEX_PATTERN = /(#[0-9A-Fa-f]{6})\b/g;
+
+function renderHighlightedLine(line: string): React.ReactNode {
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith('/*') || trimmed.startsWith('//')) {
+    return <span className="text-[#888681]">{line}</span>;
+  }
+
+  const parts = line.split(HEX_PATTERN);
+  if (parts.length === 1) {
+    return line;
+  }
+
+  return parts.map((part, i) => {
+    if (/^#[0-9A-Fa-f]{6}$/.test(part)) {
+      return (
+        <span key={i} className="inline-flex items-center gap-1.5 align-baseline">
+          <span
+            className="inline-block w-2.5 h-2.5 rounded-[2px] border border-white/25 translate-y-[1px] shrink-0"
+            style={{ backgroundColor: part }}
+            aria-hidden="true"
+          />
+          <span className="text-[#FCD099]">{part}</span>
+        </span>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   const [format, setFormat] = useState<ExportFormat>('css');
   const [includeAllShades, setIncludeAllShades] = useState<boolean>(true);
@@ -23,6 +53,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     [format, includeAllShades]
   );
 
+  const lines = useMemo(() => code.split('\n'), [code]);
   const activeMeta = FORMAT_TABS.find((t) => t.id === format) ?? FORMAT_TABS[0];
 
   const handleCopyCode = () => {
@@ -142,10 +173,24 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
             </div>
           </div>
 
-          {/* Code Block */}
-          <pre className="p-6 overflow-x-auto max-h-[420px] text-xs sm:text-[13px] leading-relaxed font-mono text-[#ECEBE8] tabular-nums">
-            <code>{code}</code>
-          </pre>
+          {/* Code Block with line numbers and inline live hex chips */}
+          <div className="overflow-x-auto max-h-[440px] py-5 px-4 sm:px-6 font-mono text-xs sm:text-[13px] leading-relaxed text-[#ECEBE8] tabular-nums">
+            <pre className="m-0">
+              <code>
+                {lines.map((line, index) => (
+                  <div key={index} className="flex gap-5 hover:bg-white/[0.03] px-2 -mx-2 rounded-xs">
+                    <span
+                      className="select-none text-[#6D6C69] w-7 text-right shrink-0"
+                      aria-hidden="true"
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="whitespace-pre">{renderHighlightedLine(line)}</span>
+                  </div>
+                ))}
+              </code>
+            </pre>
+          </div>
         </div>
       </div>
     </section>

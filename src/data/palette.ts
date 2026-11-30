@@ -426,7 +426,7 @@ export function getShadeValues(family: ColorFamily, step: ShadeStep) {
   const oklch = isMain ? family.mainOklch : formatOklchFromHex(hex);
   const token = `--${family.id}-${step}`;
 
-  const ratioOnPaper = getContrastRatio(hex, '#F3F1EC');
+  const ratioOnLight = getContrastRatio(hex, '#FFFFFF');
   const ratioOnGraphite = getContrastRatio(hex, '#1F1E1C');
 
   return {
@@ -435,9 +435,9 @@ export function getShadeValues(family: ColorFamily, step: ShadeStep) {
     oklch,
     token,
     isMain,
-    ratioOnPaper,
+    ratioOnLight,
     ratioOnGraphite,
-    ratingOnPaper: getContrastRating(ratioOnPaper),
+    ratingOnLight: getContrastRating(ratioOnLight),
     ratingOnGraphite: getContrastRating(ratioOnGraphite),
   };
 }

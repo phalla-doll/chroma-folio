@@ -127,10 +127,10 @@ export default function App() {
         />
 
         {/* Swatches Gallery Section */}
-        <section id="swatches" className="scroll-mt-20 py-14 sm:py-18">
+        <section id="swatches" className="scroll-mt-20 py-16 sm:py-20">
           <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
             {/* Section Heading & Workspace Controls */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10">
               <div>
                 <p className="text-xs font-medium text-[#686F76]">01 · Chromatic Scales</p>
                 <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C]">
@@ -149,7 +149,7 @@ export default function App() {
                     [
                       { id: 'all', label: 'All (10)' },
                       { id: 'neutral', label: 'Neutrals (4)' },
-                      { id: 'semantic', label: 'Brand & Semantic (6)' },
+                      { id: 'semantic', label: 'Semantic (6)' },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -168,25 +168,28 @@ export default function App() {
                 </div>
 
                 {/* Copy Format Selector */}
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
-                  role="group"
-                  aria-label="Copy format"
-                >
-                  {COPY_FORMATS.map((fmt) => (
-                    <button
-                      key={fmt.id}
-                      type="button"
-                      onClick={() => setCopyFormat(fmt.id)}
-                      className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
-                        copyFormat === fmt.id
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
-                          : 'text-[#54524E] hover:text-[#1F1E1C]'
-                      }`}
-                    >
-                      {fmt.label}
-                    </button>
-                  ))}
+                <div className="inline-flex items-center gap-2">
+                  <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
+                  <div
+                    className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                    role="group"
+                    aria-label="Copy format"
+                  >
+                    {COPY_FORMATS.map((fmt) => (
+                      <button
+                        key={fmt.id}
+                        type="button"
+                        onClick={() => setCopyFormat(fmt.id)}
+                        className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                          copyFormat === fmt.id
+                            ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                            : 'text-[#54524E] hover:text-[#1F1E1C]'
+                        }`}
+                      >
+                        {fmt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* View Mode Toggle */}

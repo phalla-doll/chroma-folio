@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
+import { PALETTE } from '../data/palette';
 
 type SurfaceTheme = 'paper' | 'stone' | 'graphite';
 
@@ -14,7 +15,6 @@ export const LivePreview: React.FC = () => {
       border: '#DAD6CD',
       ink: '#1F1E1C',
       muted: '#686F76',
-      subtleSurface: '#EFEBE2',
       label: 'Paper Light (--paper-50)',
     },
     stone: {
@@ -23,7 +23,6 @@ export const LivePreview: React.FC = () => {
       border: '#C1BDB5',
       ink: '#27241D',
       muted: '#565248',
-      subtleSurface: '#DAD6CD',
       label: 'Stone Warm (--stone-100)',
     },
     graphite: {
@@ -32,7 +31,6 @@ export const LivePreview: React.FC = () => {
       border: '#3C3A36',
       ink: '#F3F1EC',
       muted: '#A3A19F',
-      subtleSurface: '#3B3A38',
       label: 'Graphite Dark (--graphite-900)',
     },
   }[surface];
@@ -139,7 +137,9 @@ export const LivePreview: React.FC = () => {
             borderColor: theme.border,
             color: theme.ink,
           }}
-          className="rounded-xl border p-6 sm:p-10 transition-colors duration-200"
+          className={`rounded-xl border p-6 sm:p-10 transition-colors duration-200 ${
+            isDark ? 'tracking-[0.01em]' : ''
+          }`}
         >
           {/* Top editorial split inside preview */}
           <div
@@ -164,12 +164,17 @@ export const LivePreview: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedAction('primary')}
                   style={{
-                    backgroundColor: '#3A4FD1',
+                    backgroundColor: isDark ? '#5878FA' : '#3A4FD1',
                     color: '#F4F7FF',
                   }}
-                  className="px-4 py-2 rounded-lg text-xs font-medium transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1]"
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1] ${
+                    selectedAction === 'primary'
+                      ? 'ring-2 ring-offset-2 ring-[#3A4FD1]'
+                      : ''
+                  }`}
                 >
-                  Primary Action (Indigo)
+                  {selectedAction === 'primary' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>Primary Action (Indigo)</span>
                 </button>
                 <button
                   type="button"
@@ -178,9 +183,14 @@ export const LivePreview: React.FC = () => {
                     backgroundColor: '#E26648',
                     color: '#1F1E1C',
                   }}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E26648]"
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E26648] ${
+                    selectedAction === 'accent'
+                      ? 'ring-2 ring-offset-2 ring-[#E26648]'
+                      : ''
+                  }`}
                 >
-                  Highlight (Coral)
+                  {selectedAction === 'accent' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>Highlight (Coral)</span>
                 </button>
                 <button
                   type="button"
@@ -190,15 +200,20 @@ export const LivePreview: React.FC = () => {
                     borderColor: isDark ? '#F17771' : '#C23B38',
                     color: isDark ? '#F17771' : '#C23B38',
                   }}
-                  className="px-4 py-2 rounded-lg text-xs font-medium border transition-opacity duration-150 hover:opacity-80 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23B38]"
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border transition-opacity duration-150 hover:opacity-80 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23B38] ${
+                    selectedAction === 'danger'
+                      ? 'ring-2 ring-offset-2 ring-[#C23B38]'
+                      : ''
+                  }`}
                 >
-                  Destructive (Crimson)
+                  {selectedAction === 'danger' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>Destructive (Crimson)</span>
                 </button>
               </div>
               <p className="mt-3 text-xs font-mono" style={{ color: theme.muted }}>
                 Active focus:{' '}
                 {selectedAction === 'primary'
-                  ? '--indigo-600 (#3A4FD1) for primary submit & navigation emphasis'
+                  ? `${isDark ? '--indigo-500 (#5878FA)' : '--indigo-600 (#3A4FD1)'} for primary submit & navigation emphasis`
                   : selectedAction === 'accent'
                     ? '--coral-500 (#E26648) paired with dark Graphite ink for high legibility'
                     : '--crimson-600 (#C23B38) for destructive confirmation controls'}
@@ -216,8 +231,8 @@ export const LivePreview: React.FC = () => {
                   }}
                   className="p-4 rounded-lg border"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs" style={{ color: theme.muted }}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs truncate" style={{ color: theme.muted }}>
                       {m.label}
                     </span>
                     <span
@@ -257,7 +272,7 @@ export const LivePreview: React.FC = () => {
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium">
                       <span>{notice.title}</span>
                       <span aria-hidden="true" className="opacity-50">
                         ·
@@ -269,6 +284,31 @@ export const LivePreview: React.FC = () => {
                 </div>
               );
             })}
+          </div>
+
+          {/* Complete 10-Role Reference Strip */}
+          <div
+            className="mt-8 pt-6 border-t grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3"
+            style={{ borderColor: theme.border }}
+          >
+            {PALETTE.map((c) => (
+              <div key={c.id} className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-3.5 h-3.5 rounded-xs border shrink-0"
+                  style={{
+                    backgroundColor: c.mainHex,
+                    borderColor: isDark ? 'rgba(243,241,236,0.22)' : 'rgba(31,30,28,0.16)',
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-medium leading-tight truncate">{c.role}</div>
+                  <div className="font-mono text-[10px] truncate" style={{ color: theme.muted }}>
+                    {c.name}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
