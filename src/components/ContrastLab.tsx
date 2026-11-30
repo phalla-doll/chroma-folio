@@ -163,7 +163,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 <div className="relative flex items-center">
                   <span
-                    className="absolute left-3 w-4 h-4 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
+                    className="absolute left-3 w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
                     style={{ backgroundColor: bgHex }}
                     aria-hidden="true"
                   />
@@ -255,7 +255,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 <div className="relative flex items-center">
                   <span
-                    className="absolute left-3 w-4 h-4 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
+                    className="absolute left-3 w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15 pointer-events-none"
                     style={{ backgroundColor: fgHex }}
                     aria-hidden="true"
                   />

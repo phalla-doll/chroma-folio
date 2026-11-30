@@ -239,7 +239,7 @@ export const LivePreview: React.FC = () => {
                       {m.label}
                     </span>
                     <span
-                      className="w-3 h-3 rounded-xs border border-black/15 shrink-0"
+                      className="w-3 h-3 rounded-full border border-black/15 shrink-0"
                       style={{ backgroundColor: m.swatch }}
                       aria-hidden="true"
                     />
@@ -297,7 +297,7 @@ export const LivePreview: React.FC = () => {
             {PALETTE.map((c) => (
               <div key={c.id} className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-3.5 h-3.5 rounded-xs border shrink-0"
+                  className="w-3.5 h-3.5 rounded-full border shrink-0"
                   style={{
                     backgroundColor: c.mainHex,
                     borderColor: isDark ? 'rgba(243,241,236,0.22)' : 'rgba(31,30,28,0.16)',
