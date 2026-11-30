@@ -1,0 +1,335 @@
+import React from 'react';
+import { ArrowLeftRight, CheckCircle2, XCircle } from 'lucide-react';
+import {
+  PALETTE,
+  SHADE_STEPS,
+  ShadeStep,
+  getContrastRatio,
+} from '../data/palette';
+
+export interface PairingSelection {
+  familyId: string;
+  shade: ShadeStep;
+}
+
+interface ContrastLabProps {
+  background: PairingSelection;
+  foreground: PairingSelection;
+  onChangeBackground: (next: PairingSelection) => void;
+  onChangeForeground: (next: PairingSelection) => void;
+}
+
+interface PresetPair {
+  label: string;
+  bg: PairingSelection;
+  fg: PairingSelection;
+}
+
+const PRESETS: PresetPair[] = [
+  {
+    label: 'Ink on Paper',
+    bg: { familyId: 'paper', shade: 50 },
+    fg: { familyId: 'graphite', shade: 900 },
+  },
+  {
+    label: 'Paper on Indigo',
+    bg: { familyId: 'indigo', shade: 600 },
+    fg: { familyId: 'paper', shade: 50 },
+  },
+  {
+    label: 'Ink on Stone',
+    bg: { familyId: 'stone', shade: 200 },
+    fg: { familyId: 'graphite', shade: 900 },
+  },
+  {
+    label: 'Muted on Paper',
+    bg: { familyId: 'paper', shade: 50 },
+    fg: { familyId: 'slate', shade: 600 },
+  },
+  {
+    label: 'Paper on Crimson',
+    bg: { familyId: 'crimson', shade: 600 },
+    fg: { familyId: 'paper', shade: 50 },
+  },
+  {
+    label: 'Sage on Tint',
+    bg: { familyId: 'sage', shade: 100 },
+    fg: { familyId: 'sage', shade: 800 },
+  },
+];
+
+export const ContrastLab: React.FC<ContrastLabProps> = ({
+  background,
+  foreground,
+  onChangeBackground,
+  onChangeForeground,
+}) => {
+  const bgFamily = PALETTE.find((c) => c.id === background.familyId) ?? PALETTE[0];
+  const fgFamily = PALETTE.find((c) => c.id === foreground.familyId) ?? PALETTE[3];
+
+  const bgHex = bgFamily.shades[background.shade];
+  const fgHex = fgFamily.shades[foreground.shade];
+  const ratio = getContrastRatio(bgHex, fgHex);
+
+  const checks = [
+    { label: 'Normal Text (AA)', threshold: 4.5, pass: ratio >= 4.5 },
+    { label: 'Normal Text (AAA)', threshold: 7.0, pass: ratio >= 7.0 },
+    { label: 'Large Text (AA)', threshold: 3.0, pass: ratio >= 3.0 },
+    { label: 'UI Controls (AA)', threshold: 3.0, pass: ratio >= 3.0 },
+  ];
+
+  const handleSwap = () => {
+    onChangeBackground(foreground);
+    onChangeForeground(background);
+  };
+
+  return (
+    <section id="contrast" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#DAD6CD]">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p className="text-xs font-medium text-[#686F76]">02 · Accessibility & Pairing</p>
+            <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+              Contrast Lab
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+              Test any of the 100 shades as foreground ink or surface background with live WCAG
+              2.1 relative luminance verification.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRESETS.map((preset) => {
+              const isCurrent =
+                preset.bg.familyId === background.familyId &&
+                preset.bg.shade === background.shade &&
+                preset.fg.familyId === foreground.familyId &&
+                preset.fg.shade === foreground.shade;
+
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    onChangeBackground(preset.bg);
+                    onChangeForeground(preset.fg);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                    isCurrent
+                      ? 'bg-[#1F1E1C] text-[#F3F1EC] border-[#1F1E1C]'
+                      : 'bg-[#FAF9F6] text-[#54524E] border-[#DAD6CD] hover:border-[#1F1E1C] hover:text-[#1F1E1C]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Controls Column */}
+          <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#DAD6CD] p-6 flex flex-col justify-between gap-6">
+            <div className="space-y-6">
+              {/* Background Picker */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    htmlFor="bg-family-select"
+                    className="text-xs font-semibold text-[#1F1E1C]"
+                  >
+                    Background Surface
+                  </label>
+                  <span className="font-mono text-xs text-[#686F76] tabular-nums">
+                    --{bgFamily.id}-{background.shade} · {bgHex}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <select
+                    id="bg-family-select"
+                    value={background.familyId}
+                    onChange={(e) => {
+                      const nextFam = PALETTE.find((c) => c.id === e.target.value) ?? PALETTE[0];
+                      onChangeBackground({
+                        familyId: nextFam.id,
+                        shade: nextFam.mainShade,
+                      });
+                    }}
+                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  >
+                    {PALETTE.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.role})
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Background shade"
+                    value={background.shade}
+                    onChange={(e) =>
+                      onChangeBackground({
+                        ...background,
+                        shade: Number(e.target.value) as ShadeStep,
+                      })
+                    }
+                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm font-mono text-[#1F1E1C] tabular-nums focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  >
+                    {SHADE_STEPS.map((s) => (
+                      <option key={s} value={s}>
+                        {s} — {bgFamily.shades[s]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#DAD6CD] bg-[#F3F1EC] hover:bg-[#EFEBE2] text-xs font-medium text-[#1F1E1C] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Swap Foreground & Background</span>
+                </button>
+              </div>
+
+              {/* Foreground Picker */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    htmlFor="fg-family-select"
+                    className="text-xs font-semibold text-[#1F1E1C]"
+                  >
+                    Foreground Ink
+                  </label>
+                  <span className="font-mono text-xs text-[#686F76] tabular-nums">
+                    --{fgFamily.id}-{foreground.shade} · {fgHex}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <select
+                    id="fg-family-select"
+                    value={foreground.familyId}
+                    onChange={(e) => {
+                      const nextFam = PALETTE.find((c) => c.id === e.target.value) ?? PALETTE[3];
+                      onChangeForeground({
+                        familyId: nextFam.id,
+                        shade: nextFam.mainShade,
+                      });
+                    }}
+                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm text-[#1F1E1C] focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  >
+                    {PALETTE.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.role})
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Foreground shade"
+                    value={foreground.shade}
+                    onChange={(e) =>
+                      onChangeForeground({
+                        ...foreground,
+                        shade: Number(e.target.value) as ShadeStep,
+                      })
+                    }
+                    className="h-10 px-3 rounded-lg bg-[#F3F1EC] border border-[#DAD6CD] text-sm font-mono text-[#1F1E1C] tabular-nums focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                  >
+                    {SHADE_STEPS.map((s) => (
+                      <option key={s} value={s}>
+                        {s} — {fgFamily.shades[s]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* WCAG Ratio & Compliance Grid */}
+            <div className="pt-5 border-t border-[#ECEBE8]">
+              <div className="flex items-baseline justify-between mb-4">
+                <span className="text-xs text-[#686F76]">Computed Contrast Ratio</span>
+                <span className="font-mono text-3xl font-medium text-[#1F1E1C] tabular-nums">
+                  {ratio.toFixed(2)} : 1
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                {checks.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between py-1.5 border-b border-[#ECEBE8]"
+                  >
+                    <span className="text-[#54524E]">{item.label}</span>
+                    <span
+                      className={`inline-flex items-center gap-1 font-mono font-medium ${
+                        item.pass ? 'text-[#445941]' : 'text-[#C23B38]'
+                      }`}
+                    >
+                      {item.pass ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>{item.pass ? 'Pass' : 'Fail'}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Live Specimen Preview */}
+          <div
+            style={{ backgroundColor: bgHex, color: fgHex }}
+            className="lg:col-span-7 rounded-xl border border-[#DAD6CD] p-8 sm:p-10 flex flex-col justify-between transition-colors duration-200 min-h-[340px]"
+          >
+            <div className="flex items-center justify-between text-xs opacity-75 font-mono tabular-nums">
+              <span>
+                {fgFamily.name} {foreground.shade} on {bgFamily.name} {background.shade}
+              </span>
+              <span>{ratio.toFixed(2)}:1</span>
+            </div>
+
+            <div className="my-8">
+              <div className="font-serif text-3xl sm:text-5xl font-normal tracking-tight leading-[1.1] [text-wrap:balance]">
+                Clarity endures when contrast is measured, not guessed.
+              </div>
+              <p className="mt-5 text-sm sm:text-base leading-relaxed max-w-xl opacity-90">
+                Body typography set at 16px should meet at least 4.5:1 (WCAG AA) for comfortable
+                sustained reading, while large display headings above 24px require 3.0:1.
+              </p>
+            </div>
+
+            <div
+              className="pt-6 flex flex-wrap items-center justify-between gap-4 border-t"
+              style={{ borderColor: `${fgHex}26` }}
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  style={{ backgroundColor: fgHex, color: bgHex }}
+                  className="px-4 py-2 rounded-lg text-xs font-medium whitespace-nowrap"
+                >
+                  Inverted Action
+                </span>
+                <span
+                  style={{ borderColor: `${fgHex}55` }}
+                  className="px-4 py-2 rounded-lg text-xs font-medium border whitespace-nowrap"
+                >
+                  Outlined Control
+                </span>
+              </div>
+              <span className="font-mono text-xs opacity-75 tabular-nums">
+                Aa Bb Cc · 0123456789
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

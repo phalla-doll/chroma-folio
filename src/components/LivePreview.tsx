@@ -1,0 +1,277 @@
+import React, { useState } from 'react';
+import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
+
+type SurfaceTheme = 'paper' | 'stone' | 'graphite';
+
+export const LivePreview: React.FC = () => {
+  const [surface, setSurface] = useState<SurfaceTheme>('paper');
+  const [selectedAction, setSelectedAction] = useState<'primary' | 'accent' | 'danger'>('primary');
+
+  const theme = {
+    paper: {
+      canvas: '#F3F1EC',
+      card: '#FAF9F6',
+      border: '#DAD6CD',
+      ink: '#1F1E1C',
+      muted: '#686F76',
+      subtleSurface: '#EFEBE2',
+      label: 'Paper Light (--paper-50)',
+    },
+    stone: {
+      canvas: '#EFEBE2',
+      card: '#FBF6ED',
+      border: '#C1BDB5',
+      ink: '#27241D',
+      muted: '#565248',
+      subtleSurface: '#DAD6CD',
+      label: 'Stone Warm (--stone-100)',
+    },
+    graphite: {
+      canvas: '#1F1E1C',
+      card: '#252420',
+      border: '#3C3A36',
+      ink: '#F3F1EC',
+      muted: '#A3A19F',
+      subtleSurface: '#3B3A38',
+      label: 'Graphite Dark (--graphite-900)',
+    },
+  }[surface];
+
+  const isDark = surface === 'graphite';
+
+  const notices = [
+    {
+      role: 'Info · Sky',
+      title: 'Documentation synced',
+      detail: 'All ten semantic scales are mapped to CSS custom properties.',
+      icon: Info,
+      bg: isDark ? '#01263F' : '#F0F8FE',
+      border: isDark ? '#1A3E60' : '#B5D0FF',
+      fg: isDark ? '#DBEEFE' : '#1A3E60',
+      accent: isDark ? '#6AABD9' : '#3D71A1',
+    },
+    {
+      role: 'Success · Sage',
+      title: 'Contrast audit passed',
+      detail: 'Primary ink and surface combinations exceed WCAG AA thresholds.',
+      icon: CheckCircle2,
+      bg: isDark ? '#1A2818' : '#EBFDEB',
+      border: isDark ? '#2E482C' : '#CADFC6',
+      fg: isDark ? '#DEF2DB' : '#2E482C',
+      accent: isDark ? '#AEC5AB' : '#445941',
+    },
+    {
+      role: 'Warning · Amber',
+      title: 'Mid-tone amber legibility',
+      detail: 'Pair Amber 400 with Graphite 900 ink rather than white text.',
+      icon: AlertTriangle,
+      bg: isDark ? '#332001' : '#FFF5EB',
+      border: isDark ? '#503400' : '#FCD099',
+      fg: isDark ? '#FFE7C7' : '#503400',
+      accent: isDark ? '#E0A23A' : '#9D6102',
+    },
+    {
+      role: 'Danger · Crimson',
+      title: 'Destructive action confirmation',
+      detail: 'Reserve Crimson 600 strictly for irreversible errors or deletion.',
+      icon: ShieldAlert,
+      bg: isDark ? '#4A0107' : '#FEF4F3',
+      border: isDark ? '#6D1216' : '#FFCBC3',
+      fg: isDark ? '#FFE4E1' : '#6D1216',
+      accent: isDark ? '#F17771' : '#C23B38',
+    },
+  ];
+
+  const metrics = [
+    { label: 'Canvas Contrast', value: '16.3:1', role: 'Graphite on Paper', swatch: '#1F1E1C' },
+    { label: 'Primary Action', value: '6.5:1', role: 'Indigo 600', swatch: '#3A4FD1' },
+    { label: 'Accent Highlight', value: '5.5:1', role: 'Coral 500', swatch: '#E26648' },
+    { label: 'Success Signal', value: '4.8:1', role: 'Sage 500', swatch: '#6E8A6A' },
+  ];
+
+  return (
+    <section id="preview" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#DAD6CD]">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p className="text-xs font-medium text-[#686F76]">03 · In Context</p>
+            <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+              Live Interface Specimen
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+              See all ten semantic roles working together across typography, interactive controls,
+              and status feedback on Paper, Stone, and Graphite surfaces.
+            </p>
+          </div>
+
+          <div
+            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD] self-start md:self-auto"
+            role="group"
+            aria-label="Preview surface theme"
+          >
+            {(
+              [
+                { id: 'paper', label: 'Paper Light' },
+                { id: 'stone', label: 'Stone Warm' },
+                { id: 'graphite', label: 'Graphite Dark' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSurface(opt.id)}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                  surface === opt.id
+                    ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                    : 'text-[#54524E] hover:text-[#1F1E1C]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Simulated Application Canvas */}
+        <div
+          style={{
+            backgroundColor: theme.canvas,
+            borderColor: theme.border,
+            color: theme.ink,
+          }}
+          className="rounded-xl border p-6 sm:p-10 transition-colors duration-200"
+        >
+          {/* Top editorial split inside preview */}
+          <div
+            className="pb-8 border-b grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            style={{ borderColor: theme.border }}
+          >
+            <div className="lg:col-span-7">
+              <div className="text-xs font-mono tabular-nums" style={{ color: theme.muted }}>
+                {theme.label} · 60-30-10 Token Allocation
+              </div>
+              <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-normal tracking-tight leading-tight">
+                Editorial clarity meets measured functional color.
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed max-w-xl" style={{ color: theme.muted }}>
+                Neutrals carry 90% of the visual weight so Indigo primary actions, Coral editorial
+                accents, and semantic status notices read immediately without visual fatigue.
+              </p>
+
+              {/* Interactive Action Trio */}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAction('primary')}
+                  style={{
+                    backgroundColor: '#3A4FD1',
+                    color: '#F4F7FF',
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-medium transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1]"
+                >
+                  Primary Action (Indigo)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAction('accent')}
+                  style={{
+                    backgroundColor: '#E26648',
+                    color: '#1F1E1C',
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-semibold transition-opacity duration-150 hover:opacity-90 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E26648]"
+                >
+                  Highlight (Coral)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAction('danger')}
+                  style={{
+                    backgroundColor: 'transparent',
+                    borderColor: isDark ? '#F17771' : '#C23B38',
+                    color: isDark ? '#F17771' : '#C23B38',
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-medium border transition-opacity duration-150 hover:opacity-80 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C23B38]"
+                >
+                  Destructive (Crimson)
+                </button>
+              </div>
+              <p className="mt-3 text-xs font-mono" style={{ color: theme.muted }}>
+                Active focus:{' '}
+                {selectedAction === 'primary'
+                  ? '--indigo-600 (#3A4FD1) for primary submit & navigation emphasis'
+                  : selectedAction === 'accent'
+                    ? '--coral-500 (#E26648) paired with dark Graphite ink for high legibility'
+                    : '--crimson-600 (#C23B38) for destructive confirmation controls'}
+              </p>
+            </div>
+
+            {/* Right 2x2 Key Token Metrics */}
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+              {metrics.map((m) => (
+                <div
+                  key={m.label}
+                  style={{
+                    backgroundColor: theme.card,
+                    borderColor: theme.border,
+                  }}
+                  className="p-4 rounded-lg border"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs" style={{ color: theme.muted }}>
+                      {m.label}
+                    </span>
+                    <span
+                      className="w-3 h-3 rounded-xs border border-black/15 shrink-0"
+                      style={{ backgroundColor: m.swatch }}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="mt-2 font-mono text-2xl font-medium tabular-nums">
+                    {m.value}
+                  </div>
+                  <div className="mt-1 text-[11px]" style={{ color: theme.muted }}>
+                    {m.role}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4 Semantic Feedback Specimens (Sky, Sage, Amber, Crimson) */}
+          <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {notices.map((notice) => {
+              const Icon = notice.icon;
+              return (
+                <div
+                  key={notice.role}
+                  style={{
+                    backgroundColor: notice.bg,
+                    borderColor: notice.border,
+                    color: notice.fg,
+                  }}
+                  className="p-4 rounded-lg border flex items-start gap-3.5"
+                >
+                  <Icon
+                    className="w-4 h-4 mt-0.5 shrink-0"
+                    style={{ color: notice.accent }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium">
+                      <span>{notice.title}</span>
+                      <span aria-hidden="true" className="opacity-50">
+                        ·
+                      </span>
+                      <span className="opacity-75 font-mono">{notice.role}</span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed opacity-85">{notice.detail}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

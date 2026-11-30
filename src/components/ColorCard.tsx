@@ -1,0 +1,322 @@
+import React, { useState } from 'react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
+import {
+  ColorFamily,
+  CopyFormat,
+  SHADE_STEPS,
+  ShadeStep,
+  formatCopyValue,
+  getReadableInk,
+  getShadeValues,
+} from '../data/palette';
+
+interface ColorCardProps {
+  family: ColorFamily;
+  copyFormat: CopyFormat;
+  isHighlighted: boolean;
+  onCopy: (value: string, label: string, hex: string) => void;
+  onOpenInContrast: (familyId: string, shade: ShadeStep) => void;
+}
+
+export const ColorCard: React.FC<ColorCardProps> = ({
+  family,
+  copyFormat,
+  isHighlighted,
+  onCopy,
+  onOpenInContrast,
+}) => {
+  const [selectedStep, setSelectedStep] = useState<ShadeStep>(family.mainShade);
+  const [recentCopiedKey, setRecentCopiedKey] = useState<string | null>(null);
+
+  const active = getShadeValues(family, selectedStep);
+  const heroInk = getReadableInk(active.hex);
+  const isLightSwatch = heroInk === '#1F1E1C';
+  const activeNote = family.notes?.[selectedStep];
+
+  const triggerCopy = (value: string, label: string, hex: string, key: string) => {
+    onCopy(value, label, hex);
+    setRecentCopiedKey(key);
+    window.setTimeout(() => {
+      setRecentCopiedKey((prev) => (prev === key ? null : prev));
+    }, 1400);
+  };
+
+  const handleSelectShade = (step: ShadeStep) => {
+    setSelectedStep(step);
+    const val = formatCopyValue(family, step, copyFormat);
+    triggerCopy(val, `${family.name} ${step}`, family.shades[step], `shade-${step}`);
+  };
+
+  return (
+    <article
+      id={`swatch-${family.id}`}
+      className={`scroll-mt-24 rounded-xl bg-[#FAF9F6] border transition-colors duration-200 overflow-hidden flex flex-col ${
+        isHighlighted ? 'border-[#3A4FD1] ring-2 ring-[#3A4FD1]/20' : 'border-[#DAD6CD]'
+      }`}
+    >
+      {/* Hero Swatch Plate */}
+      <div
+        style={{ backgroundColor: active.hex, color: heroInk }}
+        className="relative px-6 pt-6 pb-7 min-h-[188px] flex flex-col justify-between transition-colors duration-200 border-b border-black/5"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium opacity-75">
+              <span className="font-mono tabular-nums">{family.index}</span>
+              <span aria-hidden="true">/</span>
+              <span>{family.role}</span>
+              {!active.isMain && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Inspecting {selectedStep}</span>
+                </>
+              )}
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-3">
+              <h3 className="font-serif text-3xl font-normal tracking-tight leading-none">
+                {family.name}
+              </h3>
+              <span className="font-mono text-sm opacity-80 tabular-nums">{selectedStep}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {!active.isMain && (
+              <button
+                type="button"
+                onClick={() => setSelectedStep(family.mainShade)}
+                className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  isLightSwatch
+                    ? 'hover:bg-black/8 focus-visible:outline-[#1F1E1C]'
+                    : 'hover:bg-white/15 focus-visible:outline-[#F3F1EC]'
+                }`}
+                aria-label={`Reset to main shade ${family.mainShade}`}
+                title={`Reset to main shade (${family.mainShade})`}
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                triggerCopy(
+                  formatCopyValue(family, selectedStep, copyFormat),
+                  `${family.name} ${selectedStep}`,
+                  active.hex,
+                  'hero'
+                )
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                isLightSwatch
+                  ? 'bg-[#1F1E1C]/10 hover:bg-[#1F1E1C]/18 text-[#1F1E1C] focus-visible:outline-[#1F1E1C]'
+                  : 'bg-[#F3F1EC]/15 hover:bg-[#F3F1EC]/25 text-[#F3F1EC] focus-visible:outline-[#F3F1EC]'
+              }`}
+            >
+              {recentCopiedKey === 'hero' ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span className="font-mono tabular-nums">{active.hex}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <p className="text-xs leading-relaxed opacity-85 max-w-md">{family.description}</p>
+          <span className="font-mono text-xs opacity-75 shrink-0 tabular-nums">
+            {active.token}
+          </span>
+        </div>
+      </div>
+
+      {/* Interactive 50-900 Shade Ramp */}
+      <div className="px-6 pt-5 pb-4">
+        <div className="flex items-center justify-between text-xs text-[#686F76] mb-2.5">
+          <span>Shade Scale (50–900)</span>
+          <span className="font-mono tabular-nums">
+            Main anchor: {family.mainShade}
+          </span>
+        </div>
+
+        <div
+          className="grid grid-cols-5 sm:grid-cols-10 gap-1.5"
+          role="group"
+          aria-label={`${family.name} shade scale`}
+        >
+          {SHADE_STEPS.map((step) => {
+            const hex = family.shades[step];
+            const isSelected = step === selectedStep;
+            const isMain = step === family.mainShade;
+            const cellInk = getReadableInk(hex);
+
+            return (
+              <button
+                key={step}
+                type="button"
+                onClick={() => handleSelectShade(step)}
+                className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1] rounded-md"
+                title={`${family.name} ${step} — ${hex} (click to inspect & copy)`}
+              >
+                <span
+                  style={{ backgroundColor: hex, color: cellInk }}
+                  className={`w-full h-11 rounded-md border flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 ${
+                    isSelected
+                      ? 'border-[#1F1E1C] ring-2 ring-[#1F1E1C]/20'
+                      : 'border-black/10'
+                  }`}
+                >
+                  {isMain && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full opacity-90"
+                      style={{ backgroundColor: cellInk }}
+                      aria-label="Main shade"
+                    />
+                  )}
+                </span>
+                <span
+                  className={`font-mono text-[11px] tabular-nums leading-none ${
+                    isSelected
+                      ? 'font-medium text-[#1F1E1C]'
+                      : 'text-[#686F76] group-hover:text-[#1F1E1C]'
+                  }`}
+                >
+                  {step}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Specification Readout Table */}
+      <div className="px-6 py-4 border-t border-[#ECEBE8] grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() =>
+            triggerCopy(active.hex, `${family.name} ${selectedStep} HEX`, active.hex, 'spec-hex')
+          }
+          className="text-left group cursor-pointer rounded-md py-1 focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+        >
+          <div className="flex items-center justify-between text-[11px] text-[#686F76]">
+            <span>HEX</span>
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1]">
+              {recentCopiedKey === 'spec-hex' ? 'Copied' : 'Copy'}
+            </span>
+          </div>
+          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
+            {active.hex}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            triggerCopy(
+              `rgb(${active.rgb})`,
+              `${family.name} ${selectedStep} RGB`,
+              active.hex,
+              'spec-rgb'
+            )
+          }
+          className="text-left group cursor-pointer rounded-md py-1 focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+        >
+          <div className="flex items-center justify-between text-[11px] text-[#686F76]">
+            <span>RGB</span>
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1]">
+              {recentCopiedKey === 'spec-rgb' ? 'Copied' : 'Copy'}
+            </span>
+          </div>
+          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
+            {active.rgb}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            triggerCopy(
+              `oklch(${active.oklch})`,
+              `${family.name} ${selectedStep} OKLCH`,
+              active.hex,
+              'spec-oklch'
+            )
+          }
+          className="text-left group cursor-pointer rounded-md py-1 focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+        >
+          <div className="flex items-center justify-between text-[11px] text-[#686F76]">
+            <span>OKLCH</span>
+            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1]">
+              {recentCopiedKey === 'spec-oklch' ? 'Copied' : 'Copy'}
+            </span>
+          </div>
+          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums truncate">
+            {active.oklch}
+          </div>
+        </button>
+      </div>
+
+      {/* WCAG Contrast Verification Footer */}
+      <div className="mt-auto px-6 py-3.5 bg-[#F3F1EC]/65 border-t border-[#ECEBE8] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {/* Contrast vs Light (Paper 50) */}
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-flex items-center justify-center w-6 h-6 rounded border border-[#DAD6CD] bg-[#F3F1EC] font-serif text-xs font-medium"
+              style={{ color: active.hex }}
+              aria-hidden="true"
+            >
+              Aa
+            </span>
+            <div className="flex items-center gap-1.5 font-mono tabular-nums">
+              <span className="text-[#686F76]">Light</span>
+              <span className="text-[#1F1E1C] font-medium">
+                {active.isMain
+                  ? family.contrastRef.light.replace(/^Aa\s*/, '')
+                  : `${active.ratioOnPaper.toFixed(1)} ${active.ratingOnPaper}`}
+              </span>
+            </div>
+          </div>
+
+          {/* Contrast vs Dark (Graphite 900) */}
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-flex items-center justify-center w-6 h-6 rounded border border-[#3B3A38] bg-[#1F1E1C] font-serif text-xs font-medium"
+              style={{ color: active.hex }}
+              aria-hidden="true"
+            >
+              Aa
+            </span>
+            <div className="flex items-center gap-1.5 font-mono tabular-nums">
+              <span className="text-[#686F76]">Dark</span>
+              <span className="text-[#1F1E1C] font-medium">
+                {active.isMain
+                  ? family.contrastRef.dark.replace(/^Aa\s*/, '')
+                  : `${active.ratioOnGraphite.toFixed(1)} ${active.ratingOnGraphite}`}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpenInContrast(family.id, selectedStep)}
+          className="text-xs font-medium text-[#3A4FD1] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] rounded-sm"
+        >
+          Test pairing →
+        </button>
+      </div>
+
+      {activeNote && (
+        <div className="px-6 py-2.5 bg-[#EFEBE2]/60 border-t border-[#DAD6CD] text-[11px] text-[#54524E]">
+          Note: {activeNote}
+        </div>
+      )}
+    </article>
+  );
+};

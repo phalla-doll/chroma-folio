@@ -1,0 +1,161 @@
+import React, { useState } from 'react';
+import { ArrowDownRight, Copy } from 'lucide-react';
+import {
+  ColorFamily,
+  CopyFormat,
+  PALETTE,
+  formatCopyValue,
+  getReadableInk,
+} from '../data/palette';
+
+interface SpectrumHeroProps {
+  copyFormat: CopyFormat;
+  onCopy: (value: string, label: string, hex: string) => void;
+  onSelectFamily: (familyId: string) => void;
+}
+
+export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
+  copyFormat,
+  onCopy,
+  onSelectFamily,
+}) => {
+  const [hoveredId, setHoveredId] = useState<string>(PALETTE[4].id); // Default spotlight: Indigo
+
+  const activeFamily: ColorFamily =
+    PALETTE.find((c) => c.id === hoveredId) ?? PALETTE[0];
+
+  const handleBandCopy = (e: React.MouseEvent, family: ColorFamily) => {
+    e.stopPropagation();
+    const val = formatCopyValue(family, family.mainShade, copyFormat);
+    onCopy(val, `${family.name} ${family.mainShade}`, family.mainHex);
+  };
+
+  return (
+    <section id="top" className="pt-12 pb-10 sm:pt-16 sm:pb-14 border-b border-[#DAD6CD]">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div className="lg:col-span-8">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#686F76] mb-4">
+              <span>Color Architecture</span>
+              <span aria-hidden="true">·</span>
+              <span>10 Scales, 100 Shades</span>
+              <span aria-hidden="true">·</span>
+              <span>WCAG Verified</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://x.com/volkanakielle/status/2127090722142892328"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#3A4FD1] hover:underline underline-offset-4"
+              >
+                Curated by @volkanakielle
+              </a>
+            </div>
+
+            <h1 className="font-serif text-[clamp(2.35rem,4.5vw,3.85rem)] font-normal leading-[1.08] tracking-[-0.025em] text-[#1F1E1C] [text-wrap:balance]">
+              A quiet, tactile ten-color design system.
+            </h1>
+
+            <p className="mt-5 text-base sm:text-[17px] leading-relaxed text-[#54524E] max-w-2xl">
+              Grounded in warm archival Paper and Stone neutrals, anchored by deep Graphite ink,
+              and balanced with six measured chromatic scales for interface hierarchy, semantic
+              clarity, and effortless legibility.
+            </p>
+          </div>
+
+          {/* Right editorial readout synced to hovered spectrum plate */}
+          <div className="lg:col-span-4 lg:pb-1">
+            <div className="border-t border-[#DAD6CD] pt-4 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs text-[#686F76]">
+                  <span className="font-mono tabular-nums">{activeFamily.index}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{activeFamily.role}</span>
+                </div>
+                <div className="mt-1 flex items-baseline gap-2.5">
+                  <span className="font-serif text-2xl text-[#1F1E1C]">{activeFamily.name}</span>
+                  <span className="font-mono text-xs text-[#686F76] tabular-nums">
+                    {activeFamily.token}
+                  </span>
+                </div>
+                <div className="mt-1.5 font-mono text-xs text-[#54524E] tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  <span>{activeFamily.mainHex}</span>
+                  <span className="text-[#888681]">oklch({activeFamily.mainOklch})</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => handleBandCopy(e, activeFamily)}
+                className="p-2.5 rounded-lg border border-[#DAD6CD] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C] transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1]"
+                aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
+                title="Copy active format"
+              >
+                <Copy className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive 10-band architectural spectrum ribbon */}
+        <div className="mt-10 sm:mt-12">
+          <div
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#DAD6CD]"
+            role="list"
+            aria-label="Ten core palette colors"
+          >
+            {PALETTE.map((family) => {
+              const ink = getReadableInk(family.mainHex);
+              const isActive = family.id === hoveredId;
+
+              return (
+                <div
+                  key={family.id}
+                  role="listitem"
+                  onMouseEnter={() => setHoveredId(family.id)}
+                  onFocus={() => setHoveredId(family.id)}
+                  onClick={() => onSelectFamily(family.id)}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectFamily(family.id);
+                    }
+                  }}
+                  style={{ backgroundColor: family.mainHex, color: ink }}
+                  className={`group relative h-28 sm:h-36 lg:h-40 p-3.5 flex flex-col justify-between cursor-pointer transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#3A4FD1] ${
+                    isActive ? 'z-10' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] opacity-75 tabular-nums">
+                      {family.index}
+                    </span>
+                    <ArrowDownRight
+                      className={`w-3.5 h-3.5 transition-opacity duration-150 ${
+                        isActive ? 'opacity-90' : 'opacity-0 group-hover:opacity-80'
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-semibold leading-tight tracking-tight">
+                      {family.name}
+                    </div>
+                    <div className="text-[11px] opacity-75 mt-0.5">{family.role}</div>
+                    <div className="font-mono text-[11px] opacity-85 mt-1.5 tabular-nums">
+                      {family.mainHex}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-[#686F76]">
+            Select any band above to inspect its full 50–900 shade scale, or click any swatch below
+            to copy immediately.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+};

@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* 1. Paper (Canvas) */
+  --color-paper-50: #F3F1EC;
+  --color-paper-100: #EDEBE6;
+  --color-paper-200: #D9D7D2;
+  --color-paper-300: #BFBDB9;
+  --color-paper-400: #A3A19D;
+  --color-paper-500: #888681;
+  --color-paper-600: #6D6C67;
+  --color-paper-700: #54524E;
+  --color-paper-800: #3C3A36;
+  --color-paper-900: #252420;
+
+  /* 2. Stone (Surface) */
+  --color-stone-50: #FBF6ED;
+  --color-stone-100: #EFEBE2;
+  --color-stone-200: #DAD6CD;
+  --color-stone-300: #C1BDB5;
+  --color-stone-400: #A5A199;
+  --color-stone-500: #89867E;
+  --color-stone-600: #6F6B63;
+  --color-stone-700: #565248;
+  --color-stone-800: #3D3A33;
+  --color-stone-900: #27241D;
+
+  /* 3. Slate (Muted) */
+  --color-slate-50: #F3F7FE;
+  --color-slate-100: #E7EBF3;
+  --color-slate-200: #D3D8E0;
+  --color-slate-300: #B9BEC6;
+  --color-slate-400: #9DA2A9;
+  --color-slate-500: #82868E;
+  --color-slate-600: #686F76;
+  --color-slate-700: #4F5359;
+  --color-slate-800: #373841;
+  --color-slate-900: #21242A;
+
+  /* 4. Graphite (Ink) */
+  --color-graphite-50: #F8F7F4;
+  --color-graphite-100: #ECEBE8;
+  --color-graphite-200: #D9D7D4;
+  --color-graphite-300: #BFBDB8;
+  --color-graphite-400: #A3A19F;
+  --color-graphite-500: #878683;
+  --color-graphite-600: #6D6C69;
+  --color-graphite-700: #535250;
+  --color-graphite-800: #3B3A38;
+  --color-graphite-900: #1F1E1C;
+
+  /* 5. Indigo (Primary) */
+  --color-indigo-50: #F4F7FF;
+  --color-indigo-100: #E4EBFE;
+  --color-indigo-200: #C9D6FE;
+  --color-indigo-300: #A5B8FF;
+  --color-indigo-400: #7E9AFF;
+  --color-indigo-500: #5878FA;
+  --color-indigo-600: #3A4FD1;
+  --color-indigo-700: #3245AC;
+  --color-indigo-800: #282EB4;
+  --color-indigo-900: #1D175F;
+
+  /* 6. Sky (Info) */
+  --color-sky-50: #F0F8FE;
+  --color-sky-100: #DBEEFE;
+  --color-sky-200: #B5D0FF;
+  --color-sky-300: #8EC4F1;
+  --color-sky-400: #6AABD9;
+  --color-sky-500: #4C93C9;
+  --color-sky-600: #3D71A1;
+  --color-sky-700: #2E5780;
+  --color-sky-800: #1A3E60;
+  --color-sky-900: #01263F;
+
+  /* 7. Coral (Accent) */
+  --color-coral-50: #FFF4F1;
+  --color-coral-100: #FFE4DE;
+  --color-coral-200: #FEC9BD;
+  --color-coral-300: #FFA28C;
+  --color-coral-400: #EC7E65;
+  --color-coral-500: #E26648;
+  --color-coral-600: #B1432C;
+  --color-coral-700: #8D2E1A;
+  --color-coral-800: #6A1A08;
+  --color-coral-900: #470A01;
+
+  /* 8. Amber (Warning) */
+  --color-amber-50: #FFF5EB;
+  --color-amber-100: #FFE7C7;
+  --color-amber-200: #FCD099;
+  --color-amber-300: #E5B46C;
+  --color-amber-400: #E0A23A;
+  --color-amber-500: #B27901;
+  --color-amber-600: #9D6102;
+  --color-amber-700: #6F4A03;
+  --color-amber-800: #503400;
+  --color-amber-900: #332001;
+
+  /* 9. Sage (Success) */
+  --color-sage-50: #EBFDEB;
+  --color-sage-100: #DEF2DB;
+  --color-sage-200: #CADFC6;
+  --color-sage-300: #AEC5AB;
+  --color-sage-400: #90AABD;
+  --color-sage-500: #6E8A6A;
+  --color-sage-600: #5B7457;
+  --color-sage-700: #445941;
+  --color-sage-800: #2E482C;
+  --color-sage-900: #1A2818;
+
+  /* 10. Crimson (Danger) */
+  --color-crimson-50: #FEF4F3;
+  --color-crimson-100: #FFE4E1;
+  --color-crimson-200: #FFCBC3;
+  --color-crimson-300: #FFA099;
+  --color-crimson-400: #F17771;
+  --color-crimson-500: #D95450;
+  --color-crimson-600: #C23B38;
+  --color-crimson-700: #912727;
+  --color-crimson-800: #6D1216;
+  --color-crimson-900: #4A0107;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F3F1EC;
+    color: #1F1E1C;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #F3F1EC;
+    color: #1F1E1C;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: #C9D6FE;
+    color: #1D175F;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Chroma Folio — 10-Color Design System",
+  "description": "An editorial color palette showcase, interactive contrast lab, and design token studio for a curated 10-color design system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

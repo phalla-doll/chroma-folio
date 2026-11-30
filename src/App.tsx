@@ -1,0 +1,321 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Grid2x2, LayoutGrid } from 'lucide-react';
+import { ColorCard } from './components/ColorCard';
+import { CompactMatrix } from './components/CompactMatrix';
+import { ContrastLab, PairingSelection } from './components/ContrastLab';
+import { ExportStudio } from './components/ExportStudio';
+import { Header } from './components/Header';
+import { LivePreview } from './components/LivePreview';
+import { SpectrumHero } from './components/SpectrumHero';
+import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
+
+type FilterOption = 'all' | ColorGroup;
+type ViewMode = 'cards' | 'matrix';
+
+interface CopyToastState {
+  value: string;
+  label: string;
+  hex: string;
+}
+
+const COPY_FORMATS: { id: CopyFormat; label: string }[] = [
+  { id: 'hex', label: 'HEX' },
+  { id: 'rgb', label: 'RGB' },
+  { id: 'oklch', label: 'OKLCH' },
+  { id: 'css', label: 'CSS Var' },
+];
+
+export default function App() {
+  const [filter, setFilter] = useState<FilterOption>('all');
+  const [copyFormat, setCopyFormat] = useState<CopyFormat>('hex');
+  const [viewMode, setViewMode] = useState<ViewMode>('cards');
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [toast, setToast] = useState<CopyToastState | null>(null);
+
+  const [contrastBg, setContrastBg] = useState<PairingSelection>({
+    familyId: 'paper',
+    shade: 50,
+  });
+  const [contrastFg, setContrastFg] = useState<PairingSelection>({
+    familyId: 'graphite',
+    shade: 900,
+  });
+
+  const toastTimerRef = useRef<number | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const handleCopy = useCallback((value: string, label: string, hex: string) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).catch(() => {
+        // Fallback if clipboard API is restricted
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      });
+    }
+
+    setToast({ value, label, hex });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 2400);
+  }, []);
+
+  const handleSelectFamilyFromHero = useCallback((familyId: string) => {
+    setFilter('all');
+    setViewMode('cards');
+    setHighlightedId(familyId);
+
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(`swatch-${familyId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedId(null);
+    }, 2200);
+  }, []);
+
+  const handleOpenInContrast = useCallback((familyId: string, shade: ShadeStep) => {
+    if (shade <= 300) {
+      setContrastBg({ familyId, shade });
+      setContrastFg({ familyId: 'graphite', shade: 900 });
+    } else {
+      setContrastBg({ familyId: 'paper', shade: 50 });
+      setContrastFg({ familyId, shade });
+    }
+    const el = document.getElementById('contrast');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleJumpToExport = useCallback(() => {
+    const el = document.getElementById('export');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const visibleFamilies =
+    filter === 'all' ? PALETTE : PALETTE.filter((c) => c.group === filter);
+
+  return (
+    <div className="min-h-screen bg-[#F3F1EC] text-[#1F1E1C] flex flex-col">
+      <Header onJumpToExport={handleJumpToExport} />
+
+      <main className="flex-1">
+        <SpectrumHero
+          copyFormat={copyFormat}
+          onCopy={handleCopy}
+          onSelectFamily={handleSelectFamilyFromHero}
+        />
+
+        {/* Swatches Gallery Section */}
+        <section id="swatches" className="scroll-mt-20 py-14 sm:py-18">
+          <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
+            {/* Section Heading & Workspace Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+              <div>
+                <p className="text-xs font-medium text-[#686F76]">01 · Chromatic Scales</p>
+                <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C]">
+                  Color Specimens
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Role Filter Tabs */}
+                <div
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                  role="group"
+                  aria-label="Filter color group"
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'All (10)' },
+                      { id: 'neutral', label: 'Neutrals (4)' },
+                      { id: 'semantic', label: 'Brand & Semantic (6)' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setFilter(opt.id)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                        filter === opt.id
+                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                          : 'text-[#54524E] hover:text-[#1F1E1C]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Copy Format Selector */}
+                <div
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                  role="group"
+                  aria-label="Copy format"
+                >
+                  {COPY_FORMATS.map((fmt) => (
+                    <button
+                      key={fmt.id}
+                      type="button"
+                      onClick={() => setCopyFormat(fmt.id)}
+                      className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                        copyFormat === fmt.id
+                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                          : 'text-[#54524E] hover:text-[#1F1E1C]'
+                      }`}
+                    >
+                      {fmt.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* View Mode Toggle */}
+                <div
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFEBE2] border border-[#DAD6CD]"
+                  role="group"
+                  aria-label="Gallery view mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('cards')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                      viewMode === 'cards'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                        : 'text-[#54524E] hover:text-[#1F1E1C]'
+                    }`}
+                    aria-label="Specimen cards view"
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>Cards</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('matrix')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#3A4FD1] ${
+                      viewMode === 'matrix'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-xs'
+                        : 'text-[#54524E] hover:text-[#1F1E1C]'
+                    }`}
+                    aria-label="Compact matrix view"
+                  >
+                    <Grid2x2 className="w-3.5 h-3.5" />
+                    <span>Matrix</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {viewMode === 'cards' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+                {visibleFamilies.map((family) => (
+                  <ColorCard
+                    key={family.id}
+                    family={family}
+                    copyFormat={copyFormat}
+                    isHighlighted={highlightedId === family.id}
+                    onCopy={handleCopy}
+                    onOpenInContrast={handleOpenInContrast}
+                  />
+                ))}
+              </div>
+            ) : (
+              <CompactMatrix
+                families={visibleFamilies}
+                copyFormat={copyFormat}
+                onCopy={handleCopy}
+              />
+            )}
+          </div>
+        </section>
+
+        <ContrastLab
+          background={contrastBg}
+          foreground={contrastFg}
+          onChangeBackground={setContrastBg}
+          onChangeForeground={setContrastFg}
+        />
+
+        <LivePreview />
+
+        <ExportStudio onCopy={handleCopy} />
+      </main>
+
+      {/* Quiet Editorial Footer */}
+      <footer className="border-t border-[#DAD6CD] py-10">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#686F76]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="font-serif text-sm text-[#1F1E1C]">Chroma Folio</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Palette sourced from{' '}
+              <a
+                href="https://x.com/volkanakielle/status/2127090722142892328"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#1F1E1C] hover:text-[#3A4FD1] underline underline-offset-4"
+              >
+                @volkanakielle
+              </a>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>OCR-corrected dark stops noted inline</span>
+          </div>
+
+          <a
+            href="#top"
+            className="text-[#54524E] hover:text-[#1F1E1C] transition-colors whitespace-nowrap"
+          >
+            Back to top ↑
+          </a>
+        </div>
+      </footer>
+
+      {/* Copy Confirmation Toast */}
+      <div
+        aria-live="polite"
+        className={`fixed bottom-6 right-6 z-50 transition-all duration-200 pointer-events-none ${
+          toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+        }`}
+      >
+        {toast && (
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] border border-[#3C3A36] shadow-lg max-w-sm">
+            <span
+              className="w-5 h-5 rounded-md border border-white/20 shrink-0"
+              style={{ backgroundColor: toast.hex }}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <div className="text-xs font-medium flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#AEC5AB] shrink-0" />
+                <span className="truncate">Copied {toast.label}</span>
+              </div>
+              <div className="font-mono text-[11px] text-[#A3A19F] truncate tabular-nums">
+                {toast.value.length > 44 ? `${toast.value.slice(0, 44)}…` : toast.value}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
