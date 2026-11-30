@@ -82,6 +82,10 @@ export default function App() {
       const el = document.getElementById(`swatch-${familyId}`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const activeShadeBtn = el.querySelector<HTMLButtonElement>(
+          '[role="radio"][tabindex="0"]'
+        );
+        activeShadeBtn?.focus({ preventScroll: true });
       }
     });
 

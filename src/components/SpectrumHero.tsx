@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowDownRight, Copy } from 'lucide-react';
 import {
   ColorFamily,
@@ -21,6 +21,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   onSelectFamily,
 }) => {
   const [hoveredId, setHoveredId] = useState<string>(PALETTE[4].id); // Default spotlight: Indigo
+  const bandRefs = useRef<Partial<Record<string, HTMLDivElement | null>>>({});
 
   const activeFamily: ColorFamily =
     PALETTE.find((c) => c.id === hoveredId) ?? PALETTE[0];
@@ -29,6 +30,32 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
     e.stopPropagation();
     const val = formatCopyValue(family, family.mainShade, copyFormat);
     onCopy(val, `${family.name} ${family.mainShade}`, family.mainHex);
+  };
+
+  const handleBandKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number, familyId: string) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = PALETTE[(index + 1) % PALETTE.length];
+      setHoveredId(next.id);
+      bandRefs.current[next.id]?.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = PALETTE[(index - 1 + PALETTE.length) % PALETTE.length];
+      setHoveredId(prev.id);
+      bandRefs.current[prev.id]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setHoveredId(PALETTE[0].id);
+      bandRefs.current[PALETTE[0].id]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      const last = PALETTE[PALETTE.length - 1];
+      setHoveredId(last.id);
+      bandRefs.current[last.id]?.focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelectFamily(familyId);
+    }
   };
 
   return (
@@ -128,29 +155,28 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         <div className="mt-12 sm:mt-14">
           <div
             className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10] bg-[#FAF9F6]"
-            role="list"
-            aria-label="Ten core palette colors"
+            role="listbox"
+            aria-label="Ten core palette colors. Use arrow keys to browse and Enter to jump to a specimen card."
           >
-            {PALETTE.map((family) => {
+            {PALETTE.map((family, index) => {
               const ink = getReadableInk(family.mainHex);
               const isActive = family.id === hoveredId;
 
               return (
                 <div
                   key={family.id}
-                  role="listitem"
+                  ref={(el) => {
+                    bandRefs.current[family.id] = el;
+                  }}
+                  role="option"
+                  aria-selected={isActive}
                   onMouseEnter={() => setHoveredId(family.id)}
                   onFocus={() => setHoveredId(family.id)}
                   onClick={() => onSelectFamily(family.id)}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectFamily(family.id);
-                    }
-                  }}
+                  tabIndex={isActive ? 0 : -1}
+                  onKeyDown={(e) => handleBandKeyDown(e, index, family.id)}
                   style={{ backgroundColor: family.mainHex, color: ink }}
-                  className="group relative h-28 sm:h-36 lg:h-40 p-4 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
+                  className="group relative h-28 sm:h-36 lg:h-40 p-4 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
                 >
                   {/* Delicate active top hairline indicator */}
                   <span

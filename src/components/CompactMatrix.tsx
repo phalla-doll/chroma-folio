@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ColorFamily,
   CopyFormat,
@@ -22,11 +22,86 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
 }) => {
   const defaultFamily = families[0];
   const [hovered, setHovered] = useState<{ familyId: string; step: ShadeStep } | null>(null);
+  const [selectedCell, setSelectedCell] = useState<{ familyId: string; step: ShadeStep } | null>(
+    null
+  );
+  const [focusedCoord, setFocusedCoord] = useState<{ row: number; col: number }>({
+    row: 0,
+    col: Math.max(0, SHADE_STEPS.indexOf(defaultFamily.mainShade)),
+  });
+
+  const cellRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const inspectedFamily =
     families.find((f) => f.id === hovered?.familyId) ?? defaultFamily;
   const inspectedStep = hovered?.step ?? inspectedFamily.mainShade;
   const inspected = getShadeValues(inspectedFamily, inspectedStep);
+
+  const safeRow = Math.min(focusedCoord.row, Math.max(0, families.length - 1));
+  const safeCol = Math.min(focusedCoord.col, SHADE_STEPS.length - 1);
+
+  const focusCell = (row: number, col: number) => {
+    const nextRow = (row + families.length) % families.length;
+    const nextCol = (col + SHADE_STEPS.length) % SHADE_STEPS.length;
+    const fam = families[nextRow];
+    const step = SHADE_STEPS[nextCol];
+    setFocusedCoord({ row: nextRow, col: nextCol });
+    setHovered({ familyId: fam.id, step });
+    cellRefs.current[`${fam.id}-${step}`]?.focus();
+  };
+
+  const handleSelectCell = (family: ColorFamily, step: ShadeStep, rowIdx: number, colIdx: number) => {
+    setSelectedCell({ familyId: family.id, step });
+    setFocusedCoord({ row: rowIdx, col: colIdx });
+    setHovered({ familyId: family.id, step });
+    onCopy(
+      formatCopyValue(family, step, copyFormat),
+      `${family.name} ${step}`,
+      family.shades[step]
+    );
+  };
+
+  const handleCellKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    family: ColorFamily,
+    step: ShadeStep,
+    rowIdx: number,
+    colIdx: number
+  ) => {
+    switch (e.key) {
+      case 'ArrowRight':
+        e.preventDefault();
+        focusCell(rowIdx, colIdx + 1);
+        break;
+      case 'ArrowLeft':
+        e.preventDefault();
+        focusCell(rowIdx, colIdx - 1);
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        focusCell(rowIdx + 1, colIdx);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        focusCell(rowIdx - 1, colIdx);
+        break;
+      case 'Home':
+        e.preventDefault();
+        focusCell(rowIdx, 0);
+        break;
+      case 'End':
+        e.preventDefault();
+        focusCell(rowIdx, SHADE_STEPS.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        handleSelectCell(family, step, rowIdx, colIdx);
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
     <div className="rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] overflow-hidden">
@@ -66,13 +141,23 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
 
       {/* Scrollable 10x10 Swatch Grid */}
       <div className="overflow-x-auto">
-        <div className="min-w-[880px] p-6">
+        <div
+          className="min-w-[880px] p-6"
+          role="grid"
+          aria-label="Color matrix. Use arrow keys to navigate shades and Enter to select and copy."
+        >
           {/* Column headers */}
-          <div className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2.5 pb-3 border-b border-[#1F1E1C]/[0.07] items-center">
-            <div className="text-xs font-medium text-[#686F76]">Scale / Role</div>
+          <div
+            role="row"
+            className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2.5 pb-3 border-b border-[#1F1E1C]/[0.07] items-center"
+          >
+            <div role="columnheader" className="text-xs font-medium text-[#686F76]">
+              Scale / Role
+            </div>
             {SHADE_STEPS.map((step) => (
               <div
                 key={step}
+                role="columnheader"
                 className="text-center font-mono text-xs text-[#686F76] tabular-nums"
               >
                 {step}
@@ -82,12 +167,13 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
 
           {/* Rows */}
           <div className="divide-y divide-[#1F1E1C]/[0.06]">
-            {families.map((family) => (
+            {families.map((family, rowIdx) => (
               <div
                 key={family.id}
+                role="row"
                 className="grid grid-cols-[156px_repeat(10,minmax(0,1fr))] gap-2.5 py-3 items-center"
               >
-                <div className="pr-2 min-w-0">
+                <div role="rowheader" className="pr-2 min-w-0">
                   <div className="font-serif text-base text-[#1F1E1C] leading-tight truncate">
                     {family.name}
                   </div>
@@ -96,43 +182,53 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                   </div>
                 </div>
 
-                {SHADE_STEPS.map((step: ShadeStep) => {
+                {SHADE_STEPS.map((step: ShadeStep, colIdx: number) => {
                   const hex = family.shades[step];
                   const isMain = step === family.mainShade;
+                  const isSelected =
+                    selectedCell?.familyId === family.id && selectedCell?.step === step;
+                  const isRovingTarget = rowIdx === safeRow && colIdx === safeCol;
                   const ink = getReadableInk(hex);
 
                   return (
-                    <button
-                      key={step}
-                      type="button"
-                      onMouseEnter={() => setHovered({ familyId: family.id, step })}
-                      onFocus={() => setHovered({ familyId: family.id, step })}
-                      onClick={() =>
-                        onCopy(
-                          formatCopyValue(family, step, copyFormat),
-                          `${family.name} ${step}`,
-                          hex
-                        )
-                      }
-                      style={{ backgroundColor: hex, color: ink }}
-                      className={`group relative h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 hover:scale-[1.03] hover:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
-                        isMain
-                          ? 'ring-[1.5px] ring-[#1F1E1C]/50 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                          : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
-                      }`}
-                      title={`Copy ${family.name} ${step} (${hex})`}
-                    >
-                      <span className="font-mono text-[10px] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
-                        {hex}
-                      </span>
-                      {isMain && (
-                        <span
-                          className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full opacity-90"
-                          style={{ backgroundColor: ink }}
-                          aria-label="Main shade"
-                        />
-                      )}
-                    </button>
+                    <div key={step} role="gridcell">
+                      <button
+                        ref={(el) => {
+                          cellRefs.current[`${family.id}-${step}`] = el;
+                        }}
+                        type="button"
+                        tabIndex={isRovingTarget ? 0 : -1}
+                        aria-pressed={isSelected}
+                        aria-label={`${family.name} ${step}, ${hex}${isMain ? ', main shade' : ''}`}
+                        onMouseEnter={() => setHovered({ familyId: family.id, step })}
+                        onFocus={() => {
+                          setFocusedCoord({ row: rowIdx, col: colIdx });
+                          setHovered({ familyId: family.id, step });
+                        }}
+                        onKeyDown={(e) => handleCellKeyDown(e, family, step, rowIdx, colIdx)}
+                        onClick={() => handleSelectCell(family, step, rowIdx, colIdx)}
+                        style={{ backgroundColor: hex, color: ink }}
+                        className={`group relative w-full h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 hover:scale-[1.03] hover:z-10 focus:outline-none focus-visible:z-10 focus-visible:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
+                          isSelected
+                            ? 'ring-[1.5px] ring-[#1F1E1C]/80 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                            : isMain
+                              ? 'ring-[1.5px] ring-[#1F1E1C]/45 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
+                        }`}
+                        title={`Copy ${family.name} ${step} (${hex})`}
+                      >
+                        <span className="font-mono text-[10px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity tabular-nums">
+                          {hex}
+                        </span>
+                        {isMain && (
+                          <span
+                            className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full opacity-90"
+                            style={{ backgroundColor: ink }}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    </div>
                   );
                 })}
               </div>

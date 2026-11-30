@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import {
   ColorFamily,
@@ -26,7 +26,11 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   onOpenInContrast,
 }) => {
   const [selectedStep, setSelectedStep] = useState<ShadeStep>(family.mainShade);
+  const [focusedStep, setFocusedStep] = useState<ShadeStep>(family.mainShade);
+  const [isRampFocused, setIsRampFocused] = useState<boolean>(false);
   const [recentCopiedKey, setRecentCopiedKey] = useState<string | null>(null);
+
+  const shadeButtonRefs = useRef<Partial<Record<ShadeStep, HTMLButtonElement | null>>>({});
 
   const active = getShadeValues(family, selectedStep);
   const heroInk = getReadableInk(active.hex);
@@ -43,8 +47,54 @@ export const ColorCard: React.FC<ColorCardProps> = ({
 
   const handleSelectShade = (step: ShadeStep) => {
     setSelectedStep(step);
+    setFocusedStep(step);
     const val = formatCopyValue(family, step, copyFormat);
     triggerCopy(val, `${family.name} ${step}`, family.shades[step], `shade-${step}`);
+  };
+
+  const moveFocusToIndex = (nextIndex: number) => {
+    const wrappedIndex = (nextIndex + SHADE_STEPS.length) % SHADE_STEPS.length;
+    const nextStep = SHADE_STEPS[wrappedIndex];
+    setFocusedStep(nextStep);
+    shadeButtonRefs.current[nextStep]?.focus();
+  };
+
+  const handleShadeKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    const isNarrowGrid = typeof window !== 'undefined' && window.innerWidth < 640;
+
+    switch (e.key) {
+      case 'ArrowRight':
+        e.preventDefault();
+        moveFocusToIndex(currentIndex + 1);
+        break;
+      case 'ArrowLeft':
+        e.preventDefault();
+        moveFocusToIndex(currentIndex - 1);
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        moveFocusToIndex(currentIndex + (isNarrowGrid ? 5 : 1));
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        moveFocusToIndex(currentIndex - (isNarrowGrid ? 5 : 1));
+        break;
+      case 'Home':
+        e.preventDefault();
+        moveFocusToIndex(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        moveFocusToIndex(SHADE_STEPS.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        handleSelectShade(SHADE_STEPS[currentIndex]);
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -88,7 +138,10 @@ export const ColorCard: React.FC<ColorCardProps> = ({
             {!active.isMain && (
               <button
                 type="button"
-                onClick={() => setSelectedStep(family.mainShade)}
+                onClick={() => {
+                  setSelectedStep(family.mainShade);
+                  setFocusedStep(family.mainShade);
+                }}
                 className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                   isLightSwatch
                     ? 'hover:bg-black/8 focus-visible:ring-[#1F1E1C]/40'
@@ -141,35 +194,56 @@ export const ColorCard: React.FC<ColorCardProps> = ({
 
       {/* Interactive 50-900 Shade Ramp */}
       <div className="p-6 sm:px-7 sm:py-6">
-        <div className="flex items-center justify-between text-xs text-[#686F76] mb-3.5">
+        <div className="flex items-center justify-between gap-3 text-xs text-[#686F76] mb-3.5">
           <span>Shade Scale (50–900)</span>
           <span className="font-mono tabular-nums text-[11px]">
-            Anchor · {family.mainShade}
+            {isRampFocused && focusedStep !== selectedStep
+              ? `Focus · ${focusedStep} (${family.shades[focusedStep]}) · Enter to select`
+              : isRampFocused
+                ? 'Arrows to move · Enter to select'
+                : `Anchor · ${family.mainShade}`}
           </span>
         </div>
 
         <div
           className="grid grid-cols-5 sm:grid-cols-10 gap-2.5 sm:gap-2"
-          role="group"
-          aria-label={`${family.name} shade scale`}
+          role="radiogroup"
+          aria-label={`${family.name} shade scale. Use arrow keys to navigate shades and Enter to select.`}
+          onFocus={() => setIsRampFocused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsRampFocused(false);
+              setFocusedStep(selectedStep);
+            }
+          }}
         >
-          {SHADE_STEPS.map((step) => {
+          {SHADE_STEPS.map((step, index) => {
             const hex = family.shades[step];
             const isSelected = step === selectedStep;
+            const isFocusedTarget = step === focusedStep;
             const isMain = step === family.mainShade;
             const cellInk = getReadableInk(hex);
 
             return (
               <button
                 key={step}
+                ref={(el) => {
+                  shadeButtonRefs.current[step] = el;
+                }}
                 type="button"
+                role="radio"
+                aria-checked={isSelected}
+                aria-label={`${family.name} ${step}, ${hex}${isMain ? ', main shade' : ''}`}
+                tabIndex={isFocusedTarget ? 0 : -1}
+                onFocus={() => setFocusedStep(step)}
+                onKeyDown={(e) => handleShadeKeyDown(e, index)}
                 onClick={() => handleSelectShade(step)}
-                className="group flex flex-col items-center gap-2 cursor-pointer focus-visible:outline-none rounded-md"
-                title={`${family.name} ${step} — ${hex} (click to inspect & copy)`}
+                className="group flex flex-col items-center gap-2 cursor-pointer focus:outline-none rounded-md"
+                title={`${family.name} ${step} — ${hex} (click or press Enter to select & copy)`}
               >
                 <span
                   style={{ backgroundColor: hex, color: cellInk }}
-                  className={`w-full h-11 rounded-[7px] flex items-center justify-center transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
+                  className={`w-full h-11 rounded-[7px] flex items-center justify-center transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
                     isSelected
                       ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
                       : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
@@ -179,7 +253,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                     <span
                       className="w-1.5 h-1.5 rounded-full opacity-90"
                       style={{ backgroundColor: cellInk }}
-                      aria-label="Main anchor shade"
+                      aria-hidden="true"
                     />
                   )}
                 </span>
@@ -187,7 +261,9 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                   className={`font-mono text-[11px] tabular-nums leading-none transition-colors ${
                     isSelected
                       ? 'font-medium text-[#1F1E1C]'
-                      : 'text-[#686F76] group-hover:text-[#1F1E1C]'
+                      : isRampFocused && isFocusedTarget
+                        ? 'font-medium text-[#3A4FD1]'
+                        : 'text-[#686F76] group-hover:text-[#1F1E1C]'
                   }`}
                 >
                   {step}
