@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Grid2x2, LayoutGrid } from 'lucide-react';
 import { ColorCard } from './components/ColorCard';
+import {
+  ColorVisionFilters,
+  VisionSimulationBar,
+} from './components/ColorVisionControls';
 import { CompactMatrix } from './components/CompactMatrix';
 import { ContrastLab, PairingSelection } from './components/ContrastLab';
 import { ExportStudio } from './components/ExportStudio';
@@ -8,6 +12,7 @@ import { Header } from './components/Header';
 import { LivePreview } from './components/LivePreview';
 import { SpectrumHero } from './components/SpectrumHero';
 import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
+import { ColorVisionMode } from './utils/colorVision';
 
 type FilterOption = 'all' | ColorGroup;
 type ViewMode = 'cards' | 'matrix';
@@ -29,6 +34,8 @@ export default function App() {
   const [filter, setFilter] = useState<FilterOption>('all');
   const [copyFormat, setCopyFormat] = useState<CopyFormat>('hex');
   const [viewMode, setViewMode] = useState<ViewMode>('cards');
+  const [visionMode, setVisionMode] = useState<ColorVisionMode>('normal');
+  const [isComparingOriginal, setIsComparingOriginal] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [toast, setToast] = useState<CopyToastState | null>(null);
 
@@ -116,14 +123,44 @@ export default function App() {
     }
   }, []);
 
+  const handleChangeVisionMode = useCallback((next: ColorVisionMode) => {
+    setVisionMode(next);
+    if (next === 'normal') {
+      setIsComparingOriginal(false);
+    }
+  }, []);
+
+  const effectiveVisionMode: ColorVisionMode = isComparingOriginal ? 'normal' : visionMode;
+
   const visibleFamilies =
     filter === 'all' ? PALETTE : PALETTE.filter((c) => c.group === filter);
 
   return (
     <div className="min-h-screen bg-[#F3F1EC] text-[#1F1E1C] flex flex-col">
-      <Header onJumpToExport={handleJumpToExport} />
+      <ColorVisionFilters />
 
-      <main className="flex-1">
+      <Header
+        visionMode={visionMode}
+        onChangeVisionMode={handleChangeVisionMode}
+        onJumpToExport={handleJumpToExport}
+      />
+
+      <VisionSimulationBar
+        mode={visionMode}
+        isComparingOriginal={isComparingOriginal}
+        onChangeMode={handleChangeVisionMode}
+        onCompareStart={() => setIsComparingOriginal(true)}
+        onCompareEnd={() => setIsComparingOriginal(false)}
+      />
+
+      <main
+        className="flex-1 bg-[#F3F1EC]"
+        style={
+          effectiveVisionMode !== 'normal'
+            ? { filter: `url(#cvd-${effectiveVisionMode})` }
+            : undefined
+        }
+      >
         <SpectrumHero
           copyFormat={copyFormat}
           onCopy={handleCopy}
@@ -258,6 +295,7 @@ export default function App() {
         <ContrastLab
           background={contrastBg}
           foreground={contrastFg}
+          visionMode={effectiveVisionMode}
           onChangeBackground={setContrastBg}
           onChangeForeground={setContrastFg}
         />

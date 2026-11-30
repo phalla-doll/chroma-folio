@@ -6,6 +6,11 @@ import {
   ShadeStep,
   getContrastRatio,
 } from '../data/palette';
+import {
+  ColorVisionMode,
+  getColorVisionOption,
+  simulateHex,
+} from '../utils/colorVision';
 
 export interface PairingSelection {
   familyId: string;
@@ -15,6 +20,7 @@ export interface PairingSelection {
 interface ContrastLabProps {
   background: PairingSelection;
   foreground: PairingSelection;
+  visionMode?: ColorVisionMode;
   onChangeBackground: (next: PairingSelection) => void;
   onChangeForeground: (next: PairingSelection) => void;
 }
@@ -61,6 +67,7 @@ const PRESETS: PresetPair[] = [
 export const ContrastLab: React.FC<ContrastLabProps> = ({
   background,
   foreground,
+  visionMode = 'normal',
   onChangeBackground,
   onChangeForeground,
 }) => {
@@ -70,6 +77,12 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
   const bgHex = bgFamily.shades[background.shade];
   const fgHex = fgFamily.shades[foreground.shade];
   const ratio = getContrastRatio(bgHex, fgHex);
+  const simulatedRatio =
+    visionMode !== 'normal'
+      ? getContrastRatio(simulateHex(bgHex, visionMode), simulateHex(fgHex, visionMode))
+      : null;
+  const activeVisionLabel =
+    visionMode !== 'normal' ? getColorVisionOption(visionMode).shortLabel : null;
 
   const checks = [
     { label: 'Normal Text (AA)', threshold: 4.5, pass: ratio >= 4.5 },
@@ -323,12 +336,22 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
             {/* WCAG Ratio & Compliance Grid */}
             <div className="pt-6 border-t border-[#1F1E1C]/[0.07]">
-              <div className="flex items-baseline justify-between mb-4">
+              <div className="flex items-baseline justify-between mb-1.5">
                 <span className="text-xs text-[#686F76]">Computed Contrast Ratio</span>
                 <span className="font-mono text-3xl font-medium text-[#1F1E1C] tabular-nums">
                   {ratio.toFixed(2)} : 1
                 </span>
               </div>
+              {simulatedRatio !== null && activeVisionLabel ? (
+                <div className="flex items-center justify-between text-xs text-[#686F76] mb-4">
+                  <span>Simulated ({activeVisionLabel})</span>
+                  <span className="font-mono font-medium text-[#1F1E1C] tabular-nums">
+                    {simulatedRatio.toFixed(2)} : 1
+                  </span>
+                </div>
+              ) : (
+                <div className="mb-3" />
+              )}
 
               <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
                 {checks.map((item, idx) => (

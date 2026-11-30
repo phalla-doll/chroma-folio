@@ -465,7 +465,86 @@ export function formatCopyValue(
 
 // --- Export Generators ---
 
-export type ExportFormat = 'css' | 'tailwind' | 'json' | 'ts';
+export type ExportFormat = 'css' | 'tailwind' | 'figma' | 'json' | 'ts';
+
+export type JsonThemePreset = 'figma' | 'tailwind-json';
+
+export function generateJsonThemeFile(preset: JsonThemePreset): string {
+  if (preset === 'figma') {
+    const globalTokens = Object.fromEntries(
+      PALETTE.map((c) => [
+        c.id,
+        Object.fromEntries(
+          SHADE_STEPS.map((step) => [
+            String(step),
+            {
+              $value: c.shades[step],
+              $type: 'color',
+              ...(step === c.mainShade
+                ? { $description: `${c.name} ${step} — ${c.role} anchor` }
+                : {}),
+            },
+          ])
+        ),
+      ])
+    );
+
+    const semanticTokens = Object.fromEntries(
+      PALETTE.map((c) => [
+        c.role.toLowerCase(),
+        {
+          $value: `{global.${c.id}.${c.mainShade}}`,
+          $type: 'color',
+          $description: `${c.name} (${c.role}) — ${c.description}`,
+        },
+      ])
+    );
+
+    return JSON.stringify(
+      {
+        $metadata: {
+          name: 'Chroma Folio 10-Color Design System',
+          source: 'https://x.com/volkanakielle/status/2127090722142892328',
+          tokenSetOrder: ['global', 'semantic'],
+        },
+        global: globalTokens,
+        semantic: semanticTokens,
+      },
+      null,
+      2
+    );
+  }
+
+  // Tailwind JSON config format (theme.extend.colors)
+  const semanticRoles = Object.fromEntries(
+    PALETTE.map((c) => [c.role.toLowerCase(), c.mainHex])
+  );
+
+  const scaleColors = Object.fromEntries(
+    PALETTE.map((c) => [
+      c.id,
+      {
+        DEFAULT: c.mainHex,
+        ...Object.fromEntries(SHADE_STEPS.map((step) => [String(step), c.shades[step]])),
+      },
+    ])
+  );
+
+  return JSON.stringify(
+    {
+      theme: {
+        extend: {
+          colors: {
+            ...semanticRoles,
+            ...scaleColors,
+          },
+        },
+      },
+    },
+    null,
+    2
+  );
+}
 
 export function generateExportCode(format: ExportFormat, includeAllShades: boolean): string {
   if (format === 'css') {
@@ -504,6 +583,23 @@ export function generateExportCode(format: ExportFormat, includeAllShades: boole
     return lines.join('\n');
   }
 
+  if (format === 'figma') {
+    if (!includeAllShades) {
+      const semantic = Object.fromEntries(
+        PALETTE.map((c) => [
+          c.role.toLowerCase(),
+          {
+            $value: c.mainHex,
+            $type: 'color',
+            $description: `${c.name} ${c.mainShade} (${c.role})`,
+          },
+        ])
+      );
+      return JSON.stringify({ semantic }, null, 2);
+    }
+    return generateJsonThemeFile('figma');
+  }
+
   if (format === 'json') {
     if (!includeAllShades) {
       const obj = Object.fromEntries(
@@ -521,19 +617,7 @@ export function generateExportCode(format: ExportFormat, includeAllShades: boole
       );
       return JSON.stringify(obj, null, 2);
     }
-    const obj = Object.fromEntries(
-      PALETTE.map((c) => [
-        c.id,
-        {
-          role: c.role,
-          mainShade: c.mainShade,
-          token: c.token,
-          oklch: c.mainOklch,
-          shades: c.shades,
-        },
-      ])
-    );
-    return JSON.stringify(obj, null, 2);
+    return generateJsonThemeFile('tailwind-json');
   }
 
   // TypeScript

@@ -1,6 +1,11 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Copy, Download } from 'lucide-react';
-import { ExportFormat, generateExportCode } from '../data/palette';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown, Copy, Download, FileJson } from 'lucide-react';
+import {
+  ExportFormat,
+  JsonThemePreset,
+  generateExportCode,
+  generateJsonThemeFile,
+} from '../data/palette';
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -9,7 +14,8 @@ interface ExportStudioProps {
 const FORMAT_TABS: { id: ExportFormat; label: string; ext: string; mime: string }[] = [
   { id: 'css', label: 'CSS Variables', ext: 'css', mime: 'text/css' },
   { id: 'tailwind', label: 'Tailwind v4', ext: 'css', mime: 'text/css' },
-  { id: 'json', label: 'JSON Tokens', ext: 'json', mime: 'application/json' },
+  { id: 'figma', label: 'Figma Tokens', ext: 'json', mime: 'application/json' },
+  { id: 'json', label: 'Tailwind JSON', ext: 'json', mime: 'application/json' },
   { id: 'ts', label: 'TypeScript', ext: 'ts', mime: 'text/typescript' },
 ];
 
@@ -31,7 +37,7 @@ function renderHighlightedLine(line: string): React.ReactNode {
       return (
         <span key={i} className="inline-flex items-center gap-1.5 align-baseline">
           <span
-            className="inline-block w-2.5 h-2.5 rounded-[2px] border border-white/25 translate-y-[1px] shrink-0"
+            className="inline-block w-2.5 h-2.5 rounded-full border border-white/25 translate-y-[1px] shrink-0"
             style={{ backgroundColor: part }}
             aria-hidden="true"
           />
@@ -43,10 +49,49 @@ function renderHighlightedLine(line: string): React.ReactNode {
   });
 }
 
+function triggerFileDownload(content: string, filename: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   const [format, setFormat] = useState<ExportFormat>('css');
   const [includeAllShades, setIncludeAllShades] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState<boolean>(false);
+  const [downloadedPreset, setDownloadedPreset] = useState<string | null>(null);
+
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setThemeMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [themeMenuOpen]);
 
   const code = useMemo(
     () => generateExportCode(format, includeAllShades),
@@ -64,21 +109,25 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
   const handleDownload = () => {
     const filename = `chroma-folio-${format}-${includeAllShades ? 'full' : 'roles'}.${activeMeta.ext}`;
-    const blob = new Blob([code], { type: activeMeta.mime });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    triggerFileDownload(code, filename, activeMeta.mime);
+  };
+
+  const handleDownloadJsonTheme = (preset: JsonThemePreset) => {
+    const content = generateJsonThemeFile(preset);
+    const filename =
+      preset === 'figma'
+        ? 'chroma-folio-figma-tokens.json'
+        : 'chroma-folio-tailwind-theme.json';
+    triggerFileDownload(content, filename, 'application/json');
+    setThemeMenuOpen(false);
+    setDownloadedPreset(preset === 'figma' ? 'Figma Tokens' : 'Tailwind JSON');
+    window.setTimeout(() => setDownloadedPreset(null), 2000);
   };
 
   return (
     <section id="export" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <p className="text-xs font-medium text-[#686F76]">04 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
@@ -86,11 +135,87 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
               Copy or download the full 100-shade system or just the 10 semantic role anchors ready
-              for CSS, Tailwind CSS v4, JSON, or TypeScript.
+              for CSS, Tailwind CSS v4, Figma Tokens, Tailwind JSON, or TypeScript.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Dedicated JSON Theme File Download Button + Format Menu */}
+            <div ref={menuContainerRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setThemeMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={themeMenuOpen}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
+              >
+                {downloadedPreset ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#AEC5AB]" aria-hidden="true" />
+                    <span>Downloaded {downloadedPreset}</span>
+                  </>
+                ) : (
+                  <>
+                    <FileJson className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Download JSON Theme</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 opacity-80 transition-transform duration-150 ${
+                        themeMenuOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+              </button>
+
+              {themeMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Choose JSON theme format"
+                  className="absolute right-0 mt-2 w-72 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.12] shadow-lg py-1.5 z-30"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleDownloadJsonTheme('figma')}
+                    className="w-full text-left px-4 py-2.5 hover:bg-[#F3F1EC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:bg-[#F3F1EC]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#1F1E1C]">
+                        Figma Tokens (W3C DTCG)
+                      </span>
+                      <span className="font-mono text-[10px] text-[#686F76]">.json</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
+                      All 100 shades &amp; semantic aliases using{' '}
+                      <span className="font-mono">$value</span> /{' '}
+                      <span className="font-mono">$type</span>.
+                    </p>
+                  </button>
+
+                  <div className="my-1 border-t border-[#1F1E1C]/[0.07]" aria-hidden="true" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleDownloadJsonTheme('tailwind-json')}
+                    className="w-full text-left px-4 py-2.5 hover:bg-[#F3F1EC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:bg-[#F3F1EC]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#1F1E1C]">
+                        Tailwind JSON Config
+                      </span>
+                      <span className="font-mono text-[10px] text-[#686F76]">.json</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
+                      Ready for <span className="font-mono">theme.extend.colors</span> with{' '}
+                      <span className="font-mono">DEFAULT</span> anchors.
+                    </p>
+                  </button>
+                </div>
+              )}
+            </div>
+
             <div
               className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
               role="group"

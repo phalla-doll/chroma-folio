@@ -1,13 +1,21 @@
 import React from 'react';
+import { ColorVisionMode } from '../utils/colorVision';
+import { VisionModeToggle } from './ColorVisionControls';
 
 interface HeaderProps {
+  visionMode: ColorVisionMode;
+  onChangeVisionMode: (next: ColorVisionMode) => void;
   onJumpToExport: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onJumpToExport }) => {
+export const Header: React.FC<HeaderProps> = ({
+  visionMode,
+  onChangeVisionMode,
+  onJumpToExport,
+}) => {
   return (
     <header className="sticky top-0 z-40 bg-[#F3F1EC]/92 backdrop-blur-md border-b border-[#1F1E1C]/[0.08]">
-      <div className="max-w-[1280px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#top"
@@ -47,8 +55,9 @@ export const Header: React.FC<HeaderProps> = ({ onJumpToExport }) => {
           </a>
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="shrink-0">
+        {/* Zone 3: Vision Simulator Toggle & Primary Export Action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <VisionModeToggle mode={visionMode} onChangeMode={onChangeVisionMode} />
           <button
             type="button"
             onClick={onJumpToExport}
