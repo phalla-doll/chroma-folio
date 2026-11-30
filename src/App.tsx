@@ -127,21 +127,21 @@ export default function App() {
         />
 
         {/* Swatches Gallery Section */}
-        <section id="swatches" className="scroll-mt-20 py-16 sm:py-20">
+        <section id="swatches" className="scroll-mt-20 py-16 sm:py-24">
           <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
             {/* Section Heading & Workspace Controls */}
-            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10 sm:mb-12">
               <div>
                 <p className="text-xs font-medium text-[#686F76]">01 · Chromatic Scales</p>
-                <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C]">
+                <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C]">
                   Color Specimens
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 {/* Role Filter Tabs */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                   role="group"
                   aria-label="Filter color group"
                 >
@@ -156,7 +156,7 @@ export default function App() {
                       key={opt.id}
                       type="button"
                       onClick={() => setFilter(opt.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                      className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                         filter === opt.id
                           ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                           : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -168,10 +168,10 @@ export default function App() {
                 </div>
 
                 {/* Copy Format Selector */}
-                <div className="inline-flex items-center gap-2">
+                <div className="inline-flex items-center gap-2.5">
                   <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
                   <div
-                    className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                    className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                     role="group"
                     aria-label="Copy format"
                   >
@@ -180,7 +180,7 @@ export default function App() {
                         key={fmt.id}
                         type="button"
                         onClick={() => setCopyFormat(fmt.id)}
-                        className={`px-2.5 py-1.5 text-xs font-mono font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                        className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                           copyFormat === fmt.id
                             ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                             : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -194,14 +194,14 @@ export default function App() {
 
                 {/* View Mode Toggle */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
                   role="group"
                   aria-label="Gallery view mode"
                 >
                   <button
                     type="button"
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'cards'
                         ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -214,7 +214,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setViewMode('matrix')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'matrix'
                         ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -229,7 +229,7 @@ export default function App() {
             </div>
 
             {viewMode === 'cards' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {visibleFamilies.map((family) => (
                   <ColorCard
                     key={family.id}
@@ -264,7 +264,7 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#1F1E1C]/[0.08] py-10">
+      <footer className="border-t border-[#1F1E1C]/[0.08] py-12">
         <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#686F76]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-serif text-sm text-[#1F1E1C]">Chroma Folio</span>

@@ -88,22 +88,22 @@ export const LivePreview: React.FC = () => {
   ];
 
   return (
-    <section id="preview" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#1F1E1C]/[0.08]">
+    <section id="preview" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <p className="text-xs font-medium text-[#686F76]">03 · In Context</p>
-            <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Live Interface Specimen
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
               See all ten semantic roles working together across typography, interactive controls,
               and status feedback on Paper, Stone, and Graphite surfaces.
             </p>
           </div>
 
           <div
-            className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06] self-start md:self-auto"
+            className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06] self-start md:self-auto"
             role="group"
             aria-label="Preview surface theme"
           >
@@ -118,7 +118,7 @@ export const LivePreview: React.FC = () => {
                 key={opt.id}
                 type="button"
                 onClick={() => setSurface(opt.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                   surface === opt.id
                     ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                     : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -143,23 +143,23 @@ export const LivePreview: React.FC = () => {
         >
           {/* Top editorial split inside preview */}
           <div
-            className="pb-8 border-b grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            className="pb-8 sm:pb-10 border-b grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
             style={{ borderColor: theme.border }}
           >
             <div className="lg:col-span-7">
               <div className="text-xs font-mono tabular-nums" style={{ color: theme.muted }}>
                 {theme.label} · 60-30-10 Token Allocation
               </div>
-              <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-normal tracking-tight leading-tight">
+              <h3 className="mt-2.5 font-serif text-2xl sm:text-3xl font-normal tracking-tight leading-tight">
                 Editorial clarity meets measured functional color.
               </h3>
-              <p className="mt-3 text-sm leading-relaxed max-w-xl" style={{ color: theme.muted }}>
+              <p className="mt-3.5 text-sm leading-relaxed max-w-xl" style={{ color: theme.muted }}>
                 Neutrals carry 90% of the visual weight so Indigo primary actions, Coral editorial
                 accents, and semantic status notices read immediately without visual fatigue.
               </p>
 
               {/* Interactive Action Trio */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => setSelectedAction('primary')}
@@ -213,7 +213,7 @@ export const LivePreview: React.FC = () => {
                   <span>Destructive (Crimson)</span>
                 </button>
               </div>
-              <p className="mt-3 text-xs font-mono" style={{ color: theme.muted }}>
+              <p className="mt-4 text-xs font-mono" style={{ color: theme.muted }}>
                 Active focus:{' '}
                 {selectedAction === 'primary'
                   ? `${isDark ? '--indigo-500 (#5878FA)' : '--indigo-600 (#3A4FD1)'} for primary submit & navigation emphasis`
@@ -224,7 +224,7 @@ export const LivePreview: React.FC = () => {
             </div>
 
             {/* Right 2x2 Key Token Metrics */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4 sm:gap-5">
               {metrics.map((m) => (
                 <div
                   key={m.label}
@@ -232,7 +232,7 @@ export const LivePreview: React.FC = () => {
                     backgroundColor: theme.card,
                     borderColor: theme.border,
                   }}
-                  className="p-4 rounded-lg border"
+                  className="p-5 rounded-lg border"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs truncate" style={{ color: theme.muted }}>
@@ -244,10 +244,10 @@ export const LivePreview: React.FC = () => {
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="mt-2 font-mono text-2xl font-medium tabular-nums">
+                  <div className="mt-2.5 font-mono text-2xl font-medium tabular-nums">
                     {m.value}
                   </div>
-                  <div className="mt-1 text-[11px]" style={{ color: theme.muted }}>
+                  <div className="mt-1.5 text-[11px]" style={{ color: theme.muted }}>
                     {m.role}
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export const LivePreview: React.FC = () => {
           </div>
 
           {/* 4 Semantic Feedback Specimens (Sky, Sage, Amber, Crimson) */}
-          <div className="pt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {notices.map((notice) => {
               const Icon = notice.icon;
               return (
@@ -267,7 +267,7 @@ export const LivePreview: React.FC = () => {
                     borderColor: notice.border,
                     color: notice.fg,
                   }}
-                  className="p-4 rounded-lg border flex items-start gap-3.5"
+                  className="p-5 rounded-lg border flex items-start gap-3.5"
                 >
                   <Icon
                     className="w-4 h-4 mt-0.5 shrink-0"
@@ -282,7 +282,7 @@ export const LivePreview: React.FC = () => {
                       </span>
                       <span className="opacity-75 font-mono">{notice.role}</span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed opacity-85">{notice.detail}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed opacity-85">{notice.detail}</p>
                   </div>
                 </div>
               );
@@ -291,7 +291,7 @@ export const LivePreview: React.FC = () => {
 
           {/* Complete 10-Role Reference Strip */}
           <div
-            className="mt-8 pt-6 border-t grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3"
+            className="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-x-4 gap-y-3.5"
             style={{ borderColor: theme.border }}
           >
             {PALETTE.map((c) => (

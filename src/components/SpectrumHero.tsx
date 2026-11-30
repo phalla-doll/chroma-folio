@@ -32,11 +32,11 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   };
 
   return (
-    <section id="top" className="pt-12 pb-12 sm:pt-16 sm:pb-16 border-b border-[#1F1E1C]/[0.08]">
+    <section id="top" className="pt-12 pb-14 sm:pt-16 sm:pb-18 border-b border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#686F76] mb-4">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#686F76] mb-5">
               <span>Color Architecture</span>
               <span aria-hidden="true">·</span>
               <span>10 Scales, 100 Shades</span>
@@ -57,7 +57,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
               A quiet, tactile ten-color design system.
             </h1>
 
-            <p className="mt-5 text-base sm:text-[17px] leading-relaxed text-[#54524E] max-w-2xl">
+            <p className="mt-5 text-base sm:text-[17px] leading-[1.65] text-[#54524E] max-w-[58ch]">
               Grounded in warm archival Paper and Stone neutrals, anchored by deep Graphite ink,
               and balanced with six measured chromatic scales for interface hierarchy, semantic
               clarity, and effortless legibility.
@@ -66,11 +66,11 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
 
           {/* Right editorial readout synced to hovered spectrum plate */}
           <div className="lg:col-span-5 lg:pb-1">
-            <div className="border-t border-[#1F1E1C]/[0.09] pt-4">
+            <div className="border-t border-[#1F1E1C]/[0.09] pt-5">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex items-start gap-4 min-w-0">
                   <span
-                    className="w-11 h-11 rounded-lg ring-1 ring-inset ring-[#1F1E1C]/10 shrink-0 mt-0.5 transition-colors duration-150"
+                    className="w-12 h-12 rounded-lg ring-1 ring-inset ring-[#1F1E1C]/10 shrink-0 mt-0.5 transition-colors duration-150"
                     style={{ backgroundColor: activeFamily.mainHex }}
                     aria-hidden="true"
                   />
@@ -82,15 +82,15 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">{activeFamily.token}</span>
                     </div>
-                    <div className="mt-0.5 flex items-baseline gap-2.5">
-                      <span className="font-serif text-2xl text-[#1F1E1C] leading-tight">
+                    <div className="mt-1 flex items-baseline gap-2.5">
+                      <span className="font-serif text-2xl text-[#1F1E1C] leading-none">
                         {activeFamily.name}
                       </span>
                       <span className="font-mono text-xs font-medium text-[#1F1E1C] tabular-nums">
                         {activeFamily.mainHex}
                       </span>
                     </div>
-                    <div className="mt-1 font-mono text-[11px] text-[#686F76] tabular-nums truncate">
+                    <div className="mt-1.5 font-mono text-[11px] text-[#686F76] tabular-nums truncate">
                       oklch({activeFamily.mainOklch}) · rgb({activeFamily.mainRgb})
                     </div>
                   </div>
@@ -109,7 +109,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
 
               {/* 10-step mini ramp preview of hovered family */}
               <div
-                className="mt-3.5 grid grid-cols-10 h-2.5 rounded-sm overflow-hidden ring-1 ring-inset ring-[#1F1E1C]/10"
+                className="mt-4 grid grid-cols-10 h-2.5 rounded-sm overflow-hidden ring-1 ring-inset ring-[#1F1E1C]/10"
                 aria-hidden="true"
               >
                 {SHADE_STEPS.map((step) => (
@@ -125,7 +125,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         </div>
 
         {/* Interactive 10-band architectural spectrum ribbon */}
-        <div className="mt-10 sm:mt-12">
+        <div className="mt-12 sm:mt-14">
           <div
             className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10] bg-[#FAF9F6]"
             role="list"
@@ -150,7 +150,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                     }
                   }}
                   style={{ backgroundColor: family.mainHex, color: ink }}
-                  className="group relative h-28 sm:h-36 lg:h-42 p-3.5 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
+                  className="group relative h-28 sm:h-36 lg:h-40 p-4 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
                 >
                   {/* Delicate active top hairline indicator */}
                   <span
@@ -179,7 +179,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                       {family.name}
                     </div>
                     <div className="text-[11px] opacity-75 mt-0.5 truncate">{family.role}</div>
-                    <div className="font-mono text-[11px] opacity-85 mt-1.5 tabular-nums truncate">
+                    <div className="font-mono text-[11px] opacity-85 mt-2 tabular-nums truncate">
                       {family.mainHex}
                     </div>
                   </div>
@@ -188,7 +188,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
             })}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#686F76]">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#686F76]">
             <span>
               Hover to preview each chromatic scale · Select any plate to jump to its 50–900
               specimen.

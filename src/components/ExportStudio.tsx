@@ -76,15 +76,15 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   };
 
   return (
-    <section id="export" className="scroll-mt-20 py-16 sm:py-20 border-t border-[#1F1E1C]/[0.08]">
+    <section id="export" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <p className="text-xs font-medium text-[#686F76]">04 · Developer Handoff</p>
-            <h2 className="mt-1.5 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Token Export Studio
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
               Copy or download the full 100-shade system or just the 10 semantic role anchors ready
               for CSS, Tailwind CSS v4, JSON, or TypeScript.
             </p>
@@ -92,14 +92,14 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
           <div className="flex flex-wrap items-center gap-3">
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+              className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
               role="group"
               aria-label="Export scope"
             >
               <button
                 type="button"
                 onClick={() => setIncludeAllShades(true)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                   includeAllShades
                     ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                     : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -110,7 +110,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               <button
                 type="button"
                 onClick={() => setIncludeAllShades(false)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                   !includeAllShades
                     ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
                     : 'text-[#54524E] hover:text-[#1F1E1C]'
@@ -124,8 +124,8 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
         <div className="rounded-xl overflow-hidden border border-[#1F1E1C]/[0.14] bg-[#1F1E1C] text-[#F3F1EC]">
           {/* Studio Top Toolbar */}
-          <div className="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Export format">
+          <div className="px-5 sm:px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Export format">
               {FORMAT_TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -133,7 +133,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   role="tab"
                   aria-selected={format === tab.id}
                   onClick={() => setFormat(tab.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/60 ${
+                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/60 ${
                     format === tab.id
                       ? 'bg-[#3C3A36] text-[#F3F1EC] ring-1 ring-white/[0.08]'
                       : 'text-[#A3A19F] hover:text-[#F3F1EC]'
@@ -148,7 +148,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-white/[0.14] text-[#ECEBE8] hover:border-white/[0.3] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border border-white/[0.14] text-[#ECEBE8] hover:border-white/[0.3] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/60"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download .{activeMeta.ext}</span>
@@ -156,7 +156,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#3A4FD1] hover:bg-[#5878FA] text-[#F4F7FF] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/70"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#3A4FD1] hover:bg-[#5878FA] text-[#F4F7FF] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/70"
               >
                 {copied ? (
                   <>
@@ -174,7 +174,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           </div>
 
           {/* Code Block with line numbers and inline live hex chips */}
-          <div className="overflow-x-auto max-h-[440px] py-5 px-4 sm:px-6 font-mono text-xs sm:text-[13px] leading-relaxed text-[#ECEBE8] tabular-nums">
+          <div className="overflow-x-auto max-h-[440px] py-6 px-5 sm:px-6 font-mono text-xs sm:text-[13px] leading-[1.7] text-[#ECEBE8] tabular-nums">
             <pre className="m-0">
               <code>
                 {lines.map((line, index) => (

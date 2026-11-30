@@ -59,7 +59,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       {/* Hero Swatch Plate */}
       <div
         style={{ backgroundColor: active.hex, color: heroInk }}
-        className={`relative px-6 pt-6 pb-6 min-h-[196px] flex flex-col justify-between transition-colors duration-200 border-b ${
+        className={`relative p-6 sm:p-7 min-h-[204px] flex flex-col justify-between transition-colors duration-200 border-b ${
           isLightSwatch ? 'border-[#1F1E1C]/[0.08]' : 'border-black/10'
         }`}
       >
@@ -76,7 +76,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 </>
               )}
             </div>
-            <div className="mt-1.5 flex items-baseline gap-2.5">
+            <div className="mt-2 flex items-baseline gap-2.5">
               <h3 className="font-serif text-3xl font-normal tracking-tight leading-none">
                 {family.name}
               </h3>
@@ -110,7 +110,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                   'hero'
                 )
               }
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                 isLightSwatch
                   ? 'bg-[#1F1E1C]/8 hover:bg-[#1F1E1C]/14 text-[#1F1E1C] focus-visible:ring-[#1F1E1C]/40'
                   : 'bg-[#F3F1EC]/15 hover:bg-[#F3F1EC]/24 text-[#F3F1EC] focus-visible:ring-[#F3F1EC]/60'
@@ -131,8 +131,8 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           </div>
         </div>
 
-        <div className="mt-6 flex items-end justify-between gap-4">
-          <p className="text-xs leading-relaxed opacity-85 max-w-[38ch]">{family.description}</p>
+        <div className="mt-7 flex items-end justify-between gap-4">
+          <p className="text-xs leading-[1.6] opacity-85 max-w-[38ch]">{family.description}</p>
           <span className="font-mono text-xs opacity-75 shrink-0 tabular-nums">
             {active.token}
           </span>
@@ -140,8 +140,8 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       </div>
 
       {/* Interactive 50-900 Shade Ramp */}
-      <div className="px-6 pt-5 pb-5">
-        <div className="flex items-center justify-between text-xs text-[#686F76] mb-3">
+      <div className="p-6 sm:px-7 sm:py-6">
+        <div className="flex items-center justify-between text-xs text-[#686F76] mb-3.5">
           <span>Shade Scale (50–900)</span>
           <span className="font-mono tabular-nums text-[11px]">
             Anchor · {family.mainShade}
@@ -149,7 +149,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         </div>
 
         <div
-          className="grid grid-cols-5 sm:grid-cols-10 gap-2"
+          className="grid grid-cols-5 sm:grid-cols-10 gap-2.5 sm:gap-2"
           role="group"
           aria-label={`${family.name} shade scale`}
         >
@@ -205,7 +205,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           onClick={() =>
             triggerCopy(active.hex, `${family.name} ${selectedStep} HEX`, active.hex, 'spec-hex')
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
+          className="text-left group cursor-pointer px-6 sm:pl-7 sm:pr-5 py-4 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>HEX</span>
@@ -213,7 +213,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               {recentCopiedKey === 'spec-hex' ? 'Copied' : 'Copy'}
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
+          <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
             {active.hex}
           </div>
         </button>
@@ -228,7 +228,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               'spec-rgb'
             )
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
+          className="text-left group cursor-pointer px-6 sm:px-5 py-4 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>RGB</span>
@@ -236,7 +236,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               {recentCopiedKey === 'spec-rgb' ? 'Copied' : 'Copy'}
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
+          <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
             {active.rgb}
           </div>
         </button>
@@ -251,7 +251,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               'spec-oklch'
             )
           }
-          className="text-left group cursor-pointer px-6 py-3.5 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
+          className="text-left group cursor-pointer px-6 sm:pl-5 sm:pr-7 py-4 hover:bg-[#F3F1EC]/75 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]/45"
         >
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>OKLCH</span>
@@ -259,7 +259,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
               {recentCopiedKey === 'spec-oklch' ? 'Copied' : 'Copy'}
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums truncate">
+          <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums truncate">
             {active.oklch}
           </div>
         </button>
@@ -267,13 +267,13 @@ export const ColorCard: React.FC<ColorCardProps> = ({
 
       {/* Optional verification footnote directly above footer */}
       {activeNote && (
-        <div className="px-6 py-2 bg-[#EFEBE2]/60 border-t border-[#1F1E1C]/[0.07] text-[11px] text-[#54524E]">
+        <div className="px-6 sm:px-7 py-2.5 bg-[#EFEBE2]/60 border-t border-[#1F1E1C]/[0.07] text-[11px] text-[#54524E]">
           Archival note: {activeNote}
         </div>
       )}
 
       {/* WCAG Contrast Verification Footer */}
-      <div className="mt-auto px-6 py-3.5 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="mt-auto px-6 sm:px-7 py-4 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {/* Contrast vs White (#FFFFFF) */}
           <div className="flex items-center gap-2">
