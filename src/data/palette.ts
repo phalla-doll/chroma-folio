@@ -427,6 +427,7 @@ export function getShadeValues(family: ColorFamily, step: ShadeStep) {
   const token = `--${family.id}-${step}`;
 
   const ratioOnLight = getContrastRatio(hex, '#FFFFFF');
+  const ratioOnPaper = getContrastRatio(hex, '#F3F1EC');
   const ratioOnGraphite = getContrastRatio(hex, '#1F1E1C');
 
   return {
@@ -436,6 +437,8 @@ export function getShadeValues(family: ColorFamily, step: ShadeStep) {
     token,
     isMain,
     ratioOnLight,
+    ratioOnPaper,
+    meetsAAOnPaper: ratioOnPaper >= 4.5,
     ratioOnGraphite,
     ratingOnLight: getContrastRating(ratioOnLight),
     ratingOnGraphite: getContrastRating(ratioOnGraphite),
