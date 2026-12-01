@@ -10,12 +10,18 @@ import {
   FileJson,
 } from 'lucide-react';
 import {
+  METALLICS,
+  generateMetallicsExportCode,
+} from '../data/metallics';
+import {
   ExportFormat,
   JsonThemePreset,
   PALETTE,
   generateExportCode,
   generateJsonThemeFile,
 } from '../data/palette';
+
+type ExportScope = 'all' | 'roles' | 'metallics';
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -84,7 +90,14 @@ interface OutlineNode {
 
 const HEX_PATTERN = /(#[0-9A-Fa-f]{6})\b/g;
 
-function getFilename(format: ExportFormat, includeAllShades: boolean): string {
+function getFilename(format: ExportFormat, scope: ExportScope): string {
+  if (scope === 'metallics') {
+    if (format === 'figma') return 'chroma-folio-metallics-figma.json';
+    if (format === 'json') return 'chroma-folio-metallics-tailwind.json';
+    const ext = format === 'ts' ? 'ts' : 'css';
+    return `chroma-folio-metallics-${format}.${ext}`;
+  }
+  const includeAllShades = scope === 'all';
   if (format === 'figma') {
     return includeAllShades
       ? 'chroma-folio-figma-tokens.json'
@@ -108,7 +121,7 @@ function formatByteSize(text: string): string {
 function buildJsonOutline(
   lines: string[],
   format: ExportFormat,
-  includeAllShades: boolean
+  scope: ExportScope
 ): OutlineNode[] {
   const nodes: OutlineNode[] = [];
   const findLine = (pattern: RegExp, fromIndex = 0) => {
@@ -117,6 +130,64 @@ function buildJsonOutline(
     }
     return -1;
   };
+
+  if (scope === 'metallics') {
+    if (format === 'figma') {
+      const metaLine = findLine(/^\s{2}"\$metadata":/);
+      if (metaLine !== -1) {
+        nodes.push({ id: 'metal-meta', label: '$metadata', meta: 'info', lineIndex: metaLine, indent: 0 });
+      }
+      const rootLine = findLine(/^\s{2}"metallics":/);
+      if (rootLine !== -1) {
+        nodes.push({ id: 'metal-root', label: 'metallics', meta: '10 metals', lineIndex: rootLine, indent: 0 });
+        for (const m of METALLICS) {
+          const idx = findLine(new RegExp(`^\\s{4}"${m.slug}":`), rootLine);
+          if (idx !== -1) {
+            nodes.push({
+              id: `metal-${m.slug}`,
+              label: m.slug,
+              meta: '4 stops',
+              lineIndex: idx,
+              swatchHex: m.stops[1].hex,
+              indent: 1,
+            });
+          }
+        }
+      }
+      return nodes;
+    }
+
+    const colorsLine = findLine(/^\s{6}"colors":/);
+    if (colorsLine !== -1) {
+      nodes.push({ id: 'metal-tw-colors', label: 'colors', meta: '40 stops', lineIndex: colorsLine, indent: 0 });
+      for (const m of METALLICS) {
+        const idx = findLine(new RegExp(`^\\s{8}"metal-${m.slug}":`), colorsLine);
+        if (idx !== -1) {
+          nodes.push({
+            id: `metal-tw-${m.slug}`,
+            label: `metal-${m.slug}`,
+            meta: '0–100%',
+            lineIndex: idx,
+            swatchHex: m.stops[1].hex,
+            indent: 1,
+          });
+        }
+      }
+    }
+    const bgImgLine = findLine(/^\s{6}"backgroundImage":/);
+    if (bgImgLine !== -1) {
+      nodes.push({
+        id: 'metal-tw-bg',
+        label: 'backgroundImage',
+        meta: '10 grads',
+        lineIndex: bgImgLine,
+        indent: 0,
+      });
+    }
+    return nodes;
+  }
+
+  const includeAllShades = scope === 'all';
 
   if (format === 'figma') {
     const metaLine = findLine(/^\s{2}"\$metadata":/);
@@ -256,6 +327,7 @@ function renderJsonLine(line: string): React.ReactNode {
       const [, fullStr, innerVal, comma] = strMatch;
       const isHex = /^#[0-9A-Fa-f]{6}$/.test(innerVal);
       const isAlias = /^\{[^}]+\}$/.test(innerVal);
+      const isGradient = innerVal.startsWith('linear-gradient(');
 
       return (
         <>
@@ -267,6 +339,15 @@ function renderJsonLine(line: string): React.ReactNode {
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full ring-1 ring-inset ring-white/25 translate-y-[1px] shrink-0"
                 style={{ backgroundColor: innerVal }}
+                aria-hidden="true"
+              />
+              <span className="text-[#FCD099]">{fullStr}</span>
+            </span>
+          ) : isGradient ? (
+            <span className="inline-flex items-center gap-1.5 align-baseline">
+              <span
+                className="inline-block w-5 h-2.5 rounded-full ring-1 ring-inset ring-white/25 translate-y-[1px] shrink-0"
+                style={{ background: innerVal }}
                 aria-hidden="true"
               />
               <span className="text-[#FCD099]">{fullStr}</span>
@@ -367,7 +448,7 @@ function triggerFileDownload(content: string, filename: string, mime: string) {
 
 export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   const [format, setFormat] = useState<ExportFormat>('figma');
-  const [includeAllShades, setIncludeAllShades] = useState<boolean>(true);
+  const [scope, setScope] = useState<ExportScope>('all');
   const [copied, setCopied] = useState<boolean>(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState<boolean>(false);
   const [downloadedPreset, setDownloadedPreset] = useState<string | null>(null);
@@ -377,11 +458,19 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
   const codeScrollRef = useRef<HTMLDivElement | null>(null);
   const lineHighlightTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const downloadTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (lineHighlightTimerRef.current) {
         window.clearTimeout(lineHighlightTimerRef.current);
+      }
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      if (downloadTimerRef.current) {
+        window.clearTimeout(downloadTimerRef.current);
       }
     };
   }, []);
@@ -409,19 +498,21 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     };
   }, [themeMenuOpen]);
 
-  const code = useMemo(
-    () => generateExportCode(format, includeAllShades),
-    [format, includeAllShades]
-  );
+  const code = useMemo(() => {
+    if (scope === 'metallics') {
+      return generateMetallicsExportCode(format);
+    }
+    return generateExportCode(format, scope === 'all');
+  }, [format, scope]);
 
   const lines = useMemo(() => code.split('\n'), [code]);
   const activeMeta = FORMAT_TABS.find((t) => t.id === format) ?? FORMAT_TABS[0];
-  const filename = useMemo(() => getFilename(format, includeAllShades), [format, includeAllShades]);
+  const filename = useMemo(() => getFilename(format, scope), [format, scope]);
   const byteSize = useMemo(() => formatByteSize(code), [code]);
 
   const jsonOutline = useMemo(
-    () => (activeMeta.isJson ? buildJsonOutline(lines, format, includeAllShades) : []),
-    [activeMeta.isJson, lines, format, includeAllShades]
+    () => (activeMeta.isJson ? buildJsonOutline(lines, format, scope) : []),
+    [activeMeta.isJson, lines, format, scope]
   );
 
   // Reset scroll & outline highlight when switching format/scope
@@ -431,7 +522,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     if (codeScrollRef.current) {
       codeScrollRef.current.scrollTop = 0;
     }
-  }, [format, includeAllShades, jsonOutline]);
+  }, [format, scope, jsonOutline]);
 
   const handleJumpToLine = (node: OutlineNode) => {
     setActiveOutlineId(node.id);
@@ -460,9 +551,16 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   };
 
   const handleCopyCode = () => {
-    onCopy(code, `${activeMeta.label} (${includeAllShades ? '100 shades' : '10 roles'})`, '#3A4FD1');
+    const scopeLabel =
+      scope === 'metallics'
+        ? '10 metallics'
+        : scope === 'all'
+          ? '100 shades'
+          : '10 roles';
+    onCopy(code, `${activeMeta.label} (${scopeLabel})`, '#3A4FD1');
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1600);
   };
 
   const handleDownload = () => {
@@ -478,17 +576,18 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
     // Sync preview window to the chosen JSON theme file so structure matches download
     setFormat(preset === 'figma' ? 'figma' : 'json');
-    setIncludeAllShades(true);
+    setScope('all');
 
     triggerFileDownload(content, presetFilename, 'application/json');
     setThemeMenuOpen(false);
     setDownloadedPreset(preset === 'figma' ? 'Figma Tokens' : 'Tailwind JSON');
-    window.setTimeout(() => setDownloadedPreset(null), 2000);
+    if (downloadTimerRef.current) window.clearTimeout(downloadTimerRef.current);
+    downloadTimerRef.current = window.setTimeout(() => setDownloadedPreset(null), 2000);
   };
 
   const handlePreviewJsonPreset = (preset: JsonThemePreset) => {
     setFormat(preset === 'figma' ? 'figma' : 'json');
-    setIncludeAllShades(true);
+    setScope('all');
     setThemeMenuOpen(false);
   };
 
@@ -497,7 +596,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <p className="text-xs font-medium text-[#686F76]">04 · Developer Handoff</p>
+            <p className="text-xs font-medium text-[#686F76]">05 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Token Export Studio
             </h2>
@@ -540,7 +639,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                 <div
                   role="menu"
                   aria-label="Choose JSON theme format"
-                  className="absolute right-0 mt-2 w-80 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.12] shadow-lg py-1.5 z-30"
+                  className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(320px,calc(100vw-3rem))] sm:w-80 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.12] shadow-lg py-1.5 z-30"
                 >
                   <div className="px-4 py-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -617,28 +716,26 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               role="group"
               aria-label="Export scope"
             >
-              <button
-                type="button"
-                onClick={() => setIncludeAllShades(true)}
-                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                  includeAllShades
-                    ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                    : 'text-[#54524E] hover:text-[#1F1E1C]'
-                }`}
-              >
-                All 100 Shades
-              </button>
-              <button
-                type="button"
-                onClick={() => setIncludeAllShades(false)}
-                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                  !includeAllShades
-                    ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                    : 'text-[#54524E] hover:text-[#1F1E1C]'
-                }`}
-              >
-                10 Core Roles
-              </button>
+              {(
+                [
+                  { id: 'all', label: 'All 100 Shades' },
+                  { id: 'roles', label: '10 Core Roles' },
+                  { id: 'metallics', label: 'Metallics (10)' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setScope(opt.id)}
+                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    scope === opt.id
+                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                      : 'text-[#54524E] hover:text-[#1F1E1C]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -743,7 +840,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
             {activeMeta.isJson && jsonOutline.length > 0 && (
               <aside
                 aria-label="JSON structure outline"
-                className="lg:w-64 xl:w-72 shrink-0 bg-[#1A1917] border-b lg:border-b-0 lg:border-r border-white/[0.07] p-4 max-h-56 lg:max-h-[480px] overflow-y-auto"
+                className="lg:w-64 xl:w-72 shrink-0 bg-[#1A1917] border-b lg:border-b-0 lg:border-r border-white/[0.07] p-4 max-h-48 lg:max-h-[480px] overflow-y-auto"
               >
                 <div className="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-white/[0.06]">
                   <span className="text-[11px] font-medium text-[#A3A19F]">
@@ -754,7 +851,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   </span>
                 </div>
 
-                <nav className="space-y-0.5">
+                <nav className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-0.5">
                   {jsonOutline.map((node) => {
                     const isActive = activeOutlineId === node.id;
                     return (
@@ -763,7 +860,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                         type="button"
                         onClick={() => handleJumpToLine(node)}
                         className={`w-full flex items-center justify-between gap-2 py-1.5 rounded-md text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7E9AFF]/60 ${
-                          node.indent === 1 ? 'pl-5 pr-2.5' : 'px-2.5'
+                          node.indent === 1 ? 'px-2.5 lg:pl-5 lg:pr-2.5' : 'px-2.5'
                         } ${
                           isActive
                             ? 'bg-white/[0.08] text-[#F3F1EC]'
@@ -842,9 +939,11 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#888681]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {includeAllShades
-                  ? '10 color families · 100 shade stops (50–900) + semantic aliases'
-                  : '10 core semantic role anchors only'}
+                {scope === 'metallics'
+                  ? '10 metallic finishes · 40 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
+                  : scope === 'all'
+                    ? '10 color families · 100 shade stops (50–900) + semantic aliases'
+                    : '10 core semantic role anchors only'}
               </span>
             </div>
             <span className="font-mono tabular-nums text-[#A3A19F]">

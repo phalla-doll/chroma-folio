@@ -92,7 +92,7 @@ export const LivePreview: React.FC = () => {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <p className="text-xs font-medium text-[#686F76]">03 · In Context</p>
+            <p className="text-xs font-medium text-[#686F76]">04 · In Context</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Live Interface Specimen
             </h2>
@@ -239,8 +239,11 @@ export const LivePreview: React.FC = () => {
                       {m.label}
                     </span>
                     <span
-                      className="w-3 h-3 rounded-full border border-black/15 shrink-0"
-                      style={{ backgroundColor: m.swatch }}
+                      className="w-3 h-3 rounded-full border shrink-0"
+                      style={{
+                        backgroundColor: m.swatch,
+                        borderColor: isDark ? 'rgba(243,241,236,0.22)' : 'rgba(31,30,28,0.16)',
+                      }}
                       aria-hidden="true"
                     />
                   </div>

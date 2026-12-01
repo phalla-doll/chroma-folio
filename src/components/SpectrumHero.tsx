@@ -154,12 +154,13 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         {/* Interactive 10-band architectural spectrum ribbon */}
         <div className="mt-12 sm:mt-14">
           <div
-            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10] bg-[#FAF9F6]"
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
             role="listbox"
             aria-label="Ten core palette colors. Use arrow keys to browse and Enter to jump to a specimen card."
           >
             {PALETTE.map((family, index) => {
               const ink = getReadableInk(family.mainHex);
+              const isLightBand = ink === '#1F1E1C';
               const isActive = family.id === hoveredId;
 
               return (
@@ -176,7 +177,11 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                   tabIndex={isActive ? 0 : -1}
                   onKeyDown={(e) => handleBandKeyDown(e, index, family.id)}
                   style={{ backgroundColor: family.mainHex, color: ink }}
-                  className="group relative h-28 sm:h-36 lg:h-40 p-4 flex flex-col justify-between cursor-pointer border-r border-b lg:border-b-0 border-[#1F1E1C]/[0.06] last:border-r-0 transition-opacity duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3A4FD1]"
+                  className={`group relative h-28 sm:h-36 lg:h-40 p-4 flex flex-col justify-between cursor-pointer transition-opacity duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+                    isLightBand
+                      ? 'focus-visible:ring-[#1F1E1C]/75'
+                      : 'focus-visible:ring-[#F3F1EC]/85'
+                  }`}
                 >
                   {/* Delicate active top hairline indicator */}
                   <span

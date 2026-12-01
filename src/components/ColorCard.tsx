@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, RotateCcw, X } from 'lucide-react';
 import {
   ColorFamily,
@@ -31,6 +31,13 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   const [recentCopiedKey, setRecentCopiedKey] = useState<string | null>(null);
 
   const shadeButtonRefs = useRef<Partial<Record<ShadeStep, HTMLButtonElement | null>>>({});
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const active = getShadeValues(family, selectedStep);
   const heroInk = getReadableInk(active.hex);
@@ -40,7 +47,8 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
     setRecentCopiedKey(key);
-    window.setTimeout(() => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
       setRecentCopiedKey((prev) => (prev === key ? null : prev));
     }, 1400);
   };
@@ -100,7 +108,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   return (
     <article
       id={`swatch-${family.id}`}
-      className={`scroll-mt-24 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
@@ -349,8 +357,8 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       )}
 
       {/* WCAG Contrast Verification Footer */}
-      <div className="mt-auto px-6 sm:px-7 py-4 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-auto px-6 sm:px-7 py-3.5 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
           {/* Paper (#F3F1EC) WCAG 2.1 AA Indicator */}
           <div
             className="flex items-center gap-1.5"

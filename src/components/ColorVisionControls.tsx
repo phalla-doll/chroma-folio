@@ -91,7 +91,7 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Color vision simulation: ${activeOption.label}`}
-        className={`inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
+        className={`inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
           isSimulating
             ? 'bg-[#3A4FD1]/10 text-[#1F1E1C] border-[#3A4FD1]/35 hover:bg-[#3A4FD1]/15'
             : 'bg-[#FAF9F6] text-[#1F1E1C] border-[#1F1E1C]/[0.10] hover:border-[#1F1E1C]/[0.24] hover:bg-[#EFEBE2]/60'
@@ -124,7 +124,7 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
         <div
           role="menu"
           aria-label="Simulate color vision deficiency"
-          className="absolute right-0 mt-2 w-80 sm:w-[344px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.11] shadow-[0_14px_36px_rgba(31,30,28,0.12)] p-1.5 z-50"
+          className="absolute right-0 mt-2 w-[min(320px,calc(100vw-2rem))] sm:w-[344px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.11] shadow-[0_14px_36px_rgba(31,30,28,0.12)] p-1.5 z-50"
         >
           <div className="px-3 py-2 border-b border-[#1F1E1C]/[0.07] mb-1 flex items-center justify-between gap-2">
             <div>

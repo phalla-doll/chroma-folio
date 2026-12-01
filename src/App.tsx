@@ -10,6 +10,7 @@ import { ContrastLab, PairingSelection } from './components/ContrastLab';
 import { ExportStudio } from './components/ExportStudio';
 import { Header } from './components/Header';
 import { LivePreview } from './components/LivePreview';
+import { MetallicShowcase } from './components/MetallicShowcase';
 import { SpectrumHero } from './components/SpectrumHero';
 import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
 import { ColorVisionMode } from './utils/colorVision';
@@ -292,6 +293,8 @@ export default function App() {
           </div>
         </section>
 
+        <MetallicShowcase copyFormat={copyFormat} onCopy={handleCopy} />
+
         <ContrastLab
           background={contrastBg}
           foreground={contrastFg}
@@ -345,7 +348,7 @@ export default function App() {
         {toast && (
           <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] ring-1 ring-white/[0.10] shadow-lg max-w-sm">
             <span
-              className="w-5 h-5 rounded-[5px] ring-1 ring-inset ring-white/20 shrink-0"
+              className="w-4 h-4 rounded-full ring-1 ring-inset ring-white/25 shrink-0"
               style={{ backgroundColor: toast.hex }}
               aria-hidden="true"
             />

@@ -36,6 +36,12 @@ export const Header: React.FC<HeaderProps> = ({
             Swatches
           </a>
           <a
+            href="#metallics"
+            className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
+          >
+            Metallics
+          </a>
+          <a
             href="#contrast"
             className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
           >
@@ -56,12 +62,12 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Zone 3: Vision Simulator Toggle & Primary Export Action */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <VisionModeToggle mode={visionMode} onChangeMode={onChangeVisionMode} />
           <button
             type="button"
             onClick={onJumpToExport}
-            className="px-4 py-2 text-sm font-medium text-[#F3F1EC] bg-[#1F1E1C] hover:bg-[#3A4FD1] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1]"
+            className="px-3.5 sm:px-4 py-2 text-sm font-medium text-[#F3F1EC] bg-[#1F1E1C] hover:bg-[#3A4FD1] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A4FD1]"
           >
             Export Tokens
           </button>

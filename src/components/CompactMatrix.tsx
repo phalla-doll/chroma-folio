@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import {
   ColorFamily,
   CopyFormat,
@@ -109,7 +110,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
       <div className="px-6 py-3.5 bg-[#F3F1EC]/70 border-b border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="w-6 h-6 rounded-md ring-1 ring-inset ring-[#1F1E1C]/12 shrink-0 transition-colors duration-100"
+            className="w-5 h-5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15 shrink-0 transition-colors duration-100"
             style={{ backgroundColor: inspected.hex }}
             aria-hidden="true"
           />
@@ -128,10 +129,29 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[#54524E] tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[#54524E] tabular-nums">
           <span className="font-medium text-[#1F1E1C]">{inspected.hex}</span>
           <span>rgb({inspected.rgb})</span>
           <span>oklch({inspected.oklch})</span>
+          <span
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] text-[10px] leading-none ${
+              inspected.meetsAAOnPaper
+                ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
+                : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
+            }`}
+            title={
+              inspected.meetsAAOnPaper
+                ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${inspected.ratioOnPaper.toFixed(2)}:1`
+                : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${inspected.ratioOnPaper.toFixed(2)}:1`
+            }
+          >
+            {inspected.meetsAAOnPaper ? (
+              <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+            ) : (
+              <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
+            )}
+            <span>AA</span>
+          </span>
           <span className="text-[#686F76]">
             Light {inspected.ratioOnLight.toFixed(1)} · Dark{' '}
             {inspected.ratioOnGraphite.toFixed(1)}
