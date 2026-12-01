@@ -30,20 +30,23 @@ Built with **React 19**, **TypeScript**, **Vite**, and **Tailwind CSS v4**. This
 3. **Metallic Gradients Showcase (`MetallicShowcase` & `metallics.ts`)**
    - Ten 4-stop specular metal gradients (`0%`, `33%`, `67%`, `100%`) spanning Industrial alloys (`Graphite`, `Titanium`, `Aluminum`, `Steel`, `Silver`) and Precious warm metals (`Platinum`, `Gold`, `Brass`, `Bronze`, `Copper`).
    - Live `135° / 90° / 180°` angle switching, one-click CSS `linear-gradient(...)` copying, keyboard-navigable stops, OKLCH readouts, and WCAG Paper `AA` indicators.
-4. **Optical Color Blindness Simulator (`ColorVisionControls` & `colorVision.ts`)**
+4. **Atmospheric Sky Gradients Showcase (`SkyShowcase` & `skies.ts`)**
+   - Ten 4-stop sky gradient palettes tracing a 24-hour solar arc from `Astronomical Dawn (04:58)` through `High Noon (12:04)` to `Midnight (23:30)`.
+   - Interactive 10-band solar timeline strip, solar phase filtering (`Dawn`, `Day`, `Dusk & Night`), live `180° / 135° / 90°` angle switching, keyboard-navigable Zenith-to-Horizon stops, and one-click CSS gradient copying.
+5. **Optical Color Blindness Simulator (`ColorVisionControls` & `colorVision.ts`)**
    - Sticky header **Vision** dropdown with overlapping 5-dot semantic previews for **Normal Vision**, **Deuteranopia** (M-cone absent), **Protanopia** (L-cone absent), **Tritanopia** (S-cone absent), and **Achromatopsia** (Rec. 709 luminance).
    - Uses linear-RGB `feColorMatrix` SVG filters (Machado et al., 2009 severity 1.0) applied cleanly to `<main>` while keeping the header, active simulation bar, and copy toast unfiltered.
    - Includes a sticky **Simulation Bar** with one-click mode switching, **Hold to Compare** (temporarily suspends simulation while held), and instant reset. Copied and exported tokens always preserve original hex values.
-5. **WCAG 2.1 Contrast Lab (`ContrastLab`)**
+6. **WCAG 2.1 Contrast Lab (`ContrastLab`)**
    - Test any of the 100 shades as foreground ink or surface background with real-time relative luminance ratio calculation, AA/AAA Pass/Fail checklist, 6 one-click preset pairs, direct 50–900 shade scrubbers, and live **Simulated Contrast Ratio** reporting when a color vision simulation is active.
-6. **Live Interface Specimen (`LivePreview`)**
+7. **Live Interface Specimen (`LivePreview`)**
    - Preview all 10 semantic roles in context across **Paper Light**, **Stone Warm**, and **Graphite Dark** themes—including interactive action buttons, 2×2 metric cards, semantic status notices (`Info`, `Success`, `Warning`, `Danger`), and a 10-role reference strip.
-7. **Token Export Studio (`ExportStudio`)**
+8. **Token Export Studio (`ExportStudio`)**
    - **Visual JSON Theme Preview Window** displaying the generated file with filename, schema badge, line count, byte size, full syntax highlighting, inline circular color/gradient swatches, and an interactive **JSON Structure Outline** sidebar that jumps directly to any section or color scale.
    - Dedicated **Download JSON Theme** dropdown offering both **Preview Structure** and **Download** for:
      - **Figma Tokens (W3C DTCG)** → `chroma-folio-figma-tokens.json` (`$metadata`, `global`, `semantic` aliases using `$value` / `$type`).
      - **Tailwind JSON Config** → `chroma-folio-tailwind-theme.json` (`theme.extend.colors` with semantic aliases and `DEFAULT` + `50`–`900` scales).
-   - Supports **All 100 Shades**, **10 Core Roles**, and **Metallics (10)** scopes across **Figma Tokens**, **Tailwind JSON**, **CSS Variables** (`:root`), **Tailwind CSS v4** (`@theme`), and **TypeScript** (`as const`).
+   - Supports **All 100 Shades**, **10 Core Roles**, **Metallics (10)**, and **Skies (10)** scopes across **Figma Tokens**, **Tailwind JSON**, **CSS Variables** (`:root`), **Tailwind CSS v4** (`@theme`), and **TypeScript** (`as const`).
 
 ---
 
@@ -107,7 +110,8 @@ npm run preview
     ├── App.tsx                         # Top-level state (filters, copy format, view mode, vision simulation, toast)
     ├── data/
     │   ├── palette.ts                  # Single source of truth: 100 core shades, OKLCH/WCAG math, token exporters
-    │   └── metallics.ts                # 10 four-stop metallic finishes (0% / 33% / 67% / 100%) & gradient exporters
+    │   ├── metallics.ts                # 10 four-stop metallic finishes (0% / 33% / 67% / 100%) & gradient exporters
+    │   └── skies.ts                    # 10 atmospheric sky gradient palettes (04:58 → 23:30) & exporters
     ├── utils/
     │   └── colorVision.ts              # Linear-RGB CVD matrices (Machado 2009 / Rec. 709) & simulateHex()
     └── components/
@@ -117,6 +121,7 @@ npm run preview
         ├── ColorCard.tsx               # Specimen card with roving-tabindex shade ramp, copy cells & Paper AA badge
         ├── CompactMatrix.tsx           # 10×10 shade matrix with 2D arrow-key navigation & live inspector
         ├── MetallicShowcase.tsx        # 10 four-stop metallic gradient cards with angle switcher & keyboard stops
+        ├── SkyShowcase.tsx             # 24-hour solar timeline strip & 10 atmospheric sky gradient cards
         ├── ContrastLab.tsx             # Interactive WCAG 2.1 pairing lab + simulated CVD contrast readout
         ├── LivePreview.tsx             # Interactive UI specimen on Paper, Stone & Graphite surfaces
         └── ExportStudio.tsx            # Visual JSON code preview window, structure outline & multi-format downloader
@@ -148,7 +153,7 @@ npm run preview
 | **Color Card Shade Ramp** | `Enter` / `Space` | Select the focused shade and copy its value in the active format |
 | **Compact Matrix (10×10)** | `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` / `Home` / `End` | Navigate 2D across families (rows) and shade steps (columns) |
 | **Compact Matrix (10×10)** | `Enter` / `Space` | Copy the focused shade token |
-| **Metallic Stop Ramp** | `ArrowLeft` / `ArrowRight` / `Home` / `End` / `Enter` | Navigate 0%–100% stops and copy the focused stop |
+| **Metallic & Sky Stop Ramps** | `ArrowLeft` / `ArrowRight` / `Home` / `End` / `Enter` | Navigate 0%–100% stops and copy the focused stop |
 | **Dropdown Menus** (`Vision`, `Download JSON Theme`) | `Escape` | Close open popover menu |
 | **Hold to Compare** (`VisionSimulationBar`) | Hold `Space` / `Enter` | Temporarily view unfiltered normal vision until released |
 

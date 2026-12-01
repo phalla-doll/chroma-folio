@@ -11,6 +11,7 @@ import { ExportStudio } from './components/ExportStudio';
 import { Header } from './components/Header';
 import { LivePreview } from './components/LivePreview';
 import { MetallicShowcase } from './components/MetallicShowcase';
+import { SkyShowcase } from './components/SkyShowcase';
 import { SpectrumHero } from './components/SpectrumHero';
 import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
 import { ColorVisionMode } from './utils/colorVision';
@@ -294,6 +295,8 @@ export default function App() {
         </section>
 
         <MetallicShowcase copyFormat={copyFormat} onCopy={handleCopy} />
+
+        <SkyShowcase copyFormat={copyFormat} onCopy={handleCopy} />
 
         <ContrastLab
           background={contrastBg}

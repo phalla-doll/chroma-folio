@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Clean single-line text nav links */}
         <nav
           aria-label="Primary sections"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#54524E]"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#54524E]"
         >
           <a
             href="#swatches"
@@ -40,6 +40,12 @@ export const Header: React.FC<HeaderProps> = ({
             className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
           >
             Metallics
+          </a>
+          <a
+            href="#skies"
+            className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-4 hover:underline"
+          >
+            Skies
           </a>
           <a
             href="#contrast"

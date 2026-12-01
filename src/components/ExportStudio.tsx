@@ -20,8 +20,12 @@ import {
   generateExportCode,
   generateJsonThemeFile,
 } from '../data/palette';
+import {
+  SKY_GRADIENTS,
+  generateSkiesExportCode,
+} from '../data/skies';
 
-type ExportScope = 'all' | 'roles' | 'metallics';
+type ExportScope = 'all' | 'roles' | 'metallics' | 'skies';
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -96,6 +100,12 @@ function getFilename(format: ExportFormat, scope: ExportScope): string {
     if (format === 'json') return 'chroma-folio-metallics-tailwind.json';
     const ext = format === 'ts' ? 'ts' : 'css';
     return `chroma-folio-metallics-${format}.${ext}`;
+  }
+  if (scope === 'skies') {
+    if (format === 'figma') return 'chroma-folio-skies-figma.json';
+    if (format === 'json') return 'chroma-folio-skies-tailwind.json';
+    const ext = format === 'ts' ? 'ts' : 'css';
+    return `chroma-folio-skies-${format}.${ext}`;
   }
   const includeAllShades = scope === 'all';
   if (format === 'figma') {
@@ -178,6 +188,62 @@ function buildJsonOutline(
     if (bgImgLine !== -1) {
       nodes.push({
         id: 'metal-tw-bg',
+        label: 'backgroundImage',
+        meta: '10 grads',
+        lineIndex: bgImgLine,
+        indent: 0,
+      });
+    }
+    return nodes;
+  }
+
+  if (scope === 'skies') {
+    if (format === 'figma') {
+      const metaLine = findLine(/^\s{2}"\$metadata":/);
+      if (metaLine !== -1) {
+        nodes.push({ id: 'sky-meta', label: '$metadata', meta: 'info', lineIndex: metaLine, indent: 0 });
+      }
+      const rootLine = findLine(/^\s{2}"skies":/);
+      if (rootLine !== -1) {
+        nodes.push({ id: 'sky-root', label: 'skies', meta: '10 skies', lineIndex: rootLine, indent: 0 });
+        for (const s of SKY_GRADIENTS) {
+          const idx = findLine(new RegExp(`^\\s{4}"${s.slug}":`), rootLine);
+          if (idx !== -1) {
+            nodes.push({
+              id: `sky-${s.slug}`,
+              label: s.slug,
+              meta: s.time,
+              lineIndex: idx,
+              swatchHex: s.stops[1].hex,
+              indent: 1,
+            });
+          }
+        }
+      }
+      return nodes;
+    }
+
+    const colorsLine = findLine(/^\s{6}"colors":/);
+    if (colorsLine !== -1) {
+      nodes.push({ id: 'sky-tw-colors', label: 'colors', meta: '40 stops', lineIndex: colorsLine, indent: 0 });
+      for (const s of SKY_GRADIENTS) {
+        const idx = findLine(new RegExp(`^\\s{8}"sky-${s.slug}":`), colorsLine);
+        if (idx !== -1) {
+          nodes.push({
+            id: `sky-tw-${s.slug}`,
+            label: `sky-${s.slug}`,
+            meta: s.time,
+            lineIndex: idx,
+            swatchHex: s.stops[1].hex,
+            indent: 1,
+          });
+        }
+      }
+    }
+    const bgImgLine = findLine(/^\s{6}"backgroundImage":/);
+    if (bgImgLine !== -1) {
+      nodes.push({
+        id: 'sky-tw-bg',
         label: 'backgroundImage',
         meta: '10 grads',
         lineIndex: bgImgLine,
@@ -502,6 +568,9 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     if (scope === 'metallics') {
       return generateMetallicsExportCode(format);
     }
+    if (scope === 'skies') {
+      return generateSkiesExportCode(format);
+    }
     return generateExportCode(format, scope === 'all');
   }, [format, scope]);
 
@@ -552,11 +621,13 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
   const handleCopyCode = () => {
     const scopeLabel =
-      scope === 'metallics'
-        ? '10 metallics'
-        : scope === 'all'
-          ? '100 shades'
-          : '10 roles';
+      scope === 'skies'
+        ? '10 skies'
+        : scope === 'metallics'
+          ? '10 metallics'
+          : scope === 'all'
+            ? '100 shades'
+            : '10 roles';
     onCopy(code, `${activeMeta.label} (${scopeLabel})`, '#3A4FD1');
     setCopied(true);
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
@@ -596,7 +667,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <p className="text-xs font-medium text-[#686F76]">05 · Developer Handoff</p>
+            <p className="text-xs font-medium text-[#686F76]">06 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Token Export Studio
             </h2>
@@ -721,6 +792,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   { id: 'all', label: 'All 100 Shades' },
                   { id: 'roles', label: '10 Core Roles' },
                   { id: 'metallics', label: 'Metallics (10)' },
+                  { id: 'skies', label: 'Skies (10)' },
                 ] as const
               ).map((opt) => (
                 <button
@@ -939,11 +1011,13 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#888681]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {scope === 'metallics'
-                  ? '10 metallic finishes · 40 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
-                  : scope === 'all'
-                    ? '10 color families · 100 shade stops (50–900) + semantic aliases'
-                    : '10 core semantic role anchors only'}
+                {scope === 'skies'
+                  ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
+                  : scope === 'metallics'
+                    ? '10 metallic finishes · 40 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
+                    : scope === 'all'
+                      ? '10 color families · 100 shade stops (50–900) + semantic aliases'
+                      : '10 core semantic role anchors only'}
               </span>
             </div>
             <span className="font-mono tabular-nums text-[#A3A19F]">
