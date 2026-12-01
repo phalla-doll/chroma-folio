@@ -209,6 +209,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                     selectedCell?.familyId === family.id && selectedCell?.step === step;
                   const isRovingTarget = rowIdx === safeRow && colIdx === safeCol;
                   const ink = getReadableInk(hex);
+                  const isDarkCell = ink === '#F3F1EC';
 
                   return (
                     <div key={step} role="gridcell">
@@ -228,25 +229,48 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                         onKeyDown={(e) => handleCellKeyDown(e, family, step, rowIdx, colIdx)}
                         onClick={() => handleSelectCell(family, step, rowIdx, colIdx)}
                         style={{ backgroundColor: hex, color: ink }}
-                        className={`group relative w-full h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 hover:scale-[1.03] hover:z-10 focus:outline-none focus-visible:z-10 focus-visible:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
+                        className={`group relative w-full h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
                           isSelected
-                            ? 'ring-[1.5px] ring-[#1F1E1C]/80 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
+                            ? isDarkCell
+                              ? 'shadow-[inset_0_0_0_2px_rgba(243,241,236,0.65),0_2px_6px_rgba(31,30,28,0.14)]'
+                              : 'shadow-[inset_0_0_0_2px_rgba(31,30,28,0.55),0_2px_6px_rgba(31,30,28,0.08)]'
                             : isMain
-                              ? 'ring-[1.5px] ring-[#1F1E1C]/45 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
+                              ? isDarkCell
+                                ? 'shadow-[inset_0_0_0_1.5px_rgba(243,241,236,0.34)] hover:shadow-[inset_0_0_0_1.5px_rgba(243,241,236,0.60)]'
+                                : 'shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.28)] hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.48)]'
+                              : isDarkCell
+                                ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:shadow-[inset_0_0_0_1.5px_rgba(243,241,236,0.42)]'
+                                : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.30)]'
                         }`}
                         title={`Copy ${family.name} ${step} (${hex})`}
                       >
-                        <span className="font-mono text-[10px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity tabular-nums">
+                        <span
+                          className={`font-mono text-[10px] transition-opacity tabular-nums ${
+                            isSelected
+                              ? 'opacity-100 font-medium'
+                              : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                          }`}
+                        >
                           {hex}
                         </span>
-                        {isMain && (
+                        {isSelected ? (
+                          <span
+                            className={`absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                              isDarkCell
+                                ? 'bg-white/22 text-[#F3F1EC]'
+                                : 'bg-[#1F1E1C]/14 text-[#1F1E1C]'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                          </span>
+                        ) : isMain ? (
                           <span
                             className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full opacity-90"
                             style={{ backgroundColor: ink }}
                             aria-hidden="true"
                           />
-                        )}
+                        ) : null}
                       </button>
                     </div>
                   );

@@ -5,6 +5,7 @@ import {
   SHADE_STEPS,
   ShadeStep,
   getContrastRatio,
+  getReadableInk,
 } from '../data/palette';
 import {
   ColorVisionMode,
@@ -206,31 +207,49 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-3.5 grid grid-cols-10 gap-1.5"
+                  className="mt-3 grid grid-cols-10 gap-0.5 -mx-1"
                   role="group"
                   aria-label="Background shade steps"
                 >
                   {SHADE_STEPS.map((s) => {
                     const isSelected = s === background.shade;
+                    const hex = bgFamily.shades[s];
+                    const ink = getReadableInk(hex);
+                    const isDark = ink === '#F3F1EC';
+
                     return (
                       <button
                         key={s}
                         type="button"
                         onClick={() => onChangeBackground({ ...background, shade: s })}
-                        className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none rounded-xs"
-                        title={`${bgFamily.name} ${s} (${bgFamily.shades[s]})`}
+                        className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
+                          isSelected
+                            ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.15] shadow-[0_1px_3px_rgba(31,30,28,0.06)]'
+                            : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
+                        }`}
+                        title={`${bgFamily.name} ${s} (${hex})`}
                       >
                         <span
-                          style={{ backgroundColor: bgFamily.shades[s] }}
-                          className={`w-full h-6 rounded-[5px] transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-[1.5px] group-focus-visible:ring-offset-[#FAF9F6] ${
-                            isSelected
-                              ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-[1.5px] ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
+                          style={{ backgroundColor: hex }}
+                          className={`w-full h-6 rounded-[4px] flex items-center justify-center transition-shadow duration-150 ${
+                            isDark
+                              ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.24)]'
+                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
                           }`}
-                        />
+                        >
+                          {isSelected && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: ink }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
                         <span
                           className={`font-mono text-[9px] tabular-nums leading-none ${
-                            isSelected ? 'text-[#1F1E1C] font-medium' : 'text-[#888681]'
+                            isSelected
+                              ? 'text-[#1F1E1C] font-semibold'
+                              : 'text-[#888681] group-hover:text-[#1F1E1C]'
                           }`}
                         >
                           {s}
@@ -298,31 +317,49 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-3.5 grid grid-cols-10 gap-1.5"
+                  className="mt-3 grid grid-cols-10 gap-0.5 -mx-1"
                   role="group"
                   aria-label="Foreground shade steps"
                 >
                   {SHADE_STEPS.map((s) => {
                     const isSelected = s === foreground.shade;
+                    const hex = fgFamily.shades[s];
+                    const ink = getReadableInk(hex);
+                    const isDark = ink === '#F3F1EC';
+
                     return (
                       <button
                         key={s}
                         type="button"
                         onClick={() => onChangeForeground({ ...foreground, shade: s })}
-                        className="group flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none rounded-xs"
-                        title={`${fgFamily.name} ${s} (${fgFamily.shades[s]})`}
+                        className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
+                          isSelected
+                            ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.15] shadow-[0_1px_3px_rgba(31,30,28,0.06)]'
+                            : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
+                        }`}
+                        title={`${fgFamily.name} ${s} (${hex})`}
                       >
                         <span
-                          style={{ backgroundColor: fgFamily.shades[s] }}
-                          className={`w-full h-6 rounded-[5px] transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-[1.5px] group-focus-visible:ring-offset-[#FAF9F6] ${
-                            isSelected
-                              ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-[1.5px] ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
+                          style={{ backgroundColor: hex }}
+                          className={`w-full h-6 rounded-[4px] flex items-center justify-center transition-shadow duration-150 ${
+                            isDark
+                              ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.24)]'
+                              : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
                           }`}
-                        />
+                        >
+                          {isSelected && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: ink }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
                         <span
                           className={`font-mono text-[9px] tabular-nums leading-none ${
-                            isSelected ? 'text-[#1F1E1C] font-medium' : 'text-[#888681]'
+                            isSelected
+                              ? 'text-[#1F1E1C] font-semibold'
+                              : 'text-[#888681] group-hover:text-[#1F1E1C]'
                           }`}
                         >
                           {s}

@@ -200,13 +200,15 @@ const SkyCard: React.FC<SkyCardProps> = ({
         </div>
 
         <div
-          className="grid grid-cols-4 gap-2.5"
+          className="grid grid-cols-4 gap-1.5 -mx-1.5"
           role="radiogroup"
           aria-label={`${sky.name} sky gradient stops. Use arrow keys to navigate and Enter to copy.`}
         >
           {sky.stops.map((stop, idx) => {
             const isSelected = stop.position === selectedPos;
             const isFocused = stop.position === focusedPos;
+            const stopInk = getReadableInk(stop.hex);
+            const isDarkStop = stopInk === '#F3F1EC';
 
             return (
               <button
@@ -222,33 +224,75 @@ const SkyCard: React.FC<SkyCardProps> = ({
                 onFocus={() => setFocusedPos(stop.position)}
                 onKeyDown={(e) => handleStopKeyDown(e, idx, stop.position)}
                 onClick={() => handleSelectStop(stop.position)}
-                className="group flex flex-col items-start gap-2 cursor-pointer focus:outline-none rounded-md text-left"
+                className={`group flex flex-col items-start gap-2 p-1.5 rounded-[10px] border transition-all duration-150 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
+                  isSelected
+                    ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.14] shadow-[0_2px_6px_rgba(31,30,28,0.06)]'
+                    : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
+                }`}
                 title={`Copy ${sky.name} ${stop.label} (${stop.hex})`}
               >
                 <span
                   style={{ backgroundColor: stop.hex }}
-                  className={`w-full h-11 rounded-[7px] transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
+                  className={`relative w-full h-11 rounded-[7px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
                     isSelected
-                      ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                      : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.22)]'
+                      ? isDarkStop
+                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
+                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.14)]'
+                      : isDarkStop
+                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.22)]'
+                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
                   }`}
-                />
-                <div className="w-full min-w-0">
+                >
+                  {isSelected ? (
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center backdrop-blur-[2px] ${
+                        isDarkStop
+                          ? 'bg-white/20 text-[#F3F1EC]'
+                          : 'bg-[#1F1E1C]/12 text-[#1F1E1C]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <Check className="w-3 h-3 stroke-[2.5]" />
+                    </span>
+                  ) : (
+                    <span
+                      className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 w-5 h-5 rounded-full flex items-center justify-center ${
+                        isDarkStop
+                          ? 'bg-white/15 text-[#F3F1EC]'
+                          : 'bg-[#1F1E1C]/10 text-[#1F1E1C]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <Copy className="w-2.5 h-2.5" />
+                    </span>
+                  )}
+                </span>
+                <div className="w-full min-w-0 px-0.5">
                   <div className="flex items-center justify-between gap-1 font-mono text-[11px] tabular-nums">
                     <span
                       className={
                         isSelected
                           ? 'font-semibold text-[#1F1E1C]'
-                          : 'text-[#686F76] group-hover:text-[#1F1E1C]'
+                          : 'text-[#54524E] group-hover:text-[#1F1E1C]'
                       }
                     >
                       {stop.label}
                     </span>
-                    <span className="text-[10px] text-[#888681] hidden sm:inline">
+                    <span
+                      className={`text-[10px] hidden sm:inline ${
+                        isSelected ? 'text-[#54524E]' : 'text-[#888681]'
+                      }`}
+                    >
                       {stop.position}%
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-[#54524E] tabular-nums truncate mt-0.5">
+                  <div
+                    className={`font-mono text-[11px] tabular-nums truncate mt-0.5 transition-colors ${
+                      isSelected
+                        ? 'text-[#1F1E1C] font-medium'
+                        : 'text-[#686F76] group-hover:text-[#1F1E1C]'
+                    }`}
+                  >
                     {stop.hex}
                   </div>
                 </div>

@@ -214,7 +214,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         </div>
 
         <div
-          className="grid grid-cols-5 sm:grid-cols-10 gap-2.5 sm:gap-2"
+          className="grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-1 -mx-1"
           role="radiogroup"
           aria-label={`${family.name} shade scale. Use arrow keys to navigate shades and Enter to select.`}
           onFocus={() => setIsRampFocused(true)}
@@ -231,6 +231,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
             const isFocusedTarget = step === focusedStep;
             const isMain = step === family.mainShade;
             const cellInk = getReadableInk(hex);
+            const isDarkCell = cellInk === '#F3F1EC';
 
             return (
               <button
@@ -246,20 +247,46 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 onFocus={() => setFocusedStep(step)}
                 onKeyDown={(e) => handleShadeKeyDown(e, index)}
                 onClick={() => handleSelectShade(step)}
-                className="group flex flex-col items-center gap-2 cursor-pointer focus:outline-none rounded-md"
+                className={`group flex flex-col items-center gap-1.5 p-1 rounded-[9px] border transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/65 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
+                  isSelected
+                    ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.14] shadow-[0_1px_4px_rgba(31,30,28,0.06)]'
+                    : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
+                }`}
                 title={`${family.name} ${step} — ${hex} (click or press Enter to select & copy)`}
               >
                 <span
                   style={{ backgroundColor: hex, color: cellInk }}
-                  className={`w-full h-11 rounded-[7px] flex items-center justify-center transition-all duration-150 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-[#3A4FD1] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#FAF9F6] ${
+                  className={`relative w-full h-11 rounded-[6px] flex items-center justify-center transition-shadow duration-150 ${
                     isSelected
-                      ? 'ring-[1.5px] ring-[#1F1E1C]/75 ring-offset-2 ring-offset-[#FAF9F6] shadow-[inset_0_0_0_1px_rgba(31,30,28,0.08)]'
-                      : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.09)] group-hover:shadow-[inset_0_0_0_1px_rgba(31,30,28,0.2)]'
+                      ? isDarkCell
+                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
+                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.14)]'
+                      : isDarkCell
+                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.24)]'
+                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
                   }`}
                 >
-                  {isMain && (
+                  {isSelected ? (
+                    <span
+                      className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                        isDarkCell
+                          ? 'bg-white/20 text-[#F3F1EC]'
+                          : 'bg-[#1F1E1C]/12 text-[#1F1E1C]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                    </span>
+                  ) : isMain ? (
                     <span
                       className="w-1.5 h-1.5 rounded-full opacity-90"
+                      style={{ backgroundColor: cellInk }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {isMain && isSelected && (
+                    <span
+                      className="absolute top-1 right-1 w-1 h-1 rounded-full opacity-80"
                       style={{ backgroundColor: cellInk }}
                       aria-hidden="true"
                     />
@@ -268,7 +295,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 <span
                   className={`font-mono text-[11px] tabular-nums leading-none transition-colors ${
                     isSelected
-                      ? 'font-medium text-[#1F1E1C]'
+                      ? 'font-semibold text-[#1F1E1C]'
                       : isRampFocused && isFocusedTarget
                         ? 'font-medium text-[#3A4FD1]'
                         : 'text-[#686F76] group-hover:text-[#1F1E1C]'
