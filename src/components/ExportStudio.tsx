@@ -159,14 +159,14 @@ function buildJsonOutline(
       }
       const rootLine = findLine(/^\s{2}"metallics":/);
       if (rootLine !== -1) {
-        nodes.push({ id: 'metal-root', label: 'metallics', meta: '10 metals', lineIndex: rootLine, indent: 0 });
+        nodes.push({ id: 'metal-root', label: 'metallics', meta: '20 metals', lineIndex: rootLine, indent: 0 });
         for (const m of METALLICS) {
           const idx = findLine(new RegExp(`^\\s{4}"${m.slug}":`), rootLine);
           if (idx !== -1) {
             nodes.push({
               id: `metal-${m.slug}`,
               label: m.slug,
-              meta: '4 stops',
+              meta: `Lib ${m.library === 1 ? 'I' : 'II'}`,
               lineIndex: idx,
               swatchHex: m.stops[1].hex,
               indent: 1,
@@ -179,7 +179,7 @@ function buildJsonOutline(
 
     const colorsLine = findLine(/^\s{6}"colors":/);
     if (colorsLine !== -1) {
-      nodes.push({ id: 'metal-tw-colors', label: 'colors', meta: '40 stops', lineIndex: colorsLine, indent: 0 });
+      nodes.push({ id: 'metal-tw-colors', label: 'colors', meta: '80 stops', lineIndex: colorsLine, indent: 0 });
       for (const m of METALLICS) {
         const idx = findLine(new RegExp(`^\\s{8}"metal-${m.slug}":`), colorsLine);
         if (idx !== -1) {
@@ -199,7 +199,7 @@ function buildJsonOutline(
       nodes.push({
         id: 'metal-tw-bg',
         label: 'backgroundImage',
-        meta: '10 grads',
+        meta: '20 grads',
         lineIndex: bgImgLine,
         indent: 0,
       });
@@ -695,7 +695,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
         : scope === 'skies'
           ? '10 skies'
           : scope === 'metallics'
-            ? '10 metallics'
+            ? '20 metallics'
             : scope === 'all'
               ? '100 shades'
               : '10 roles';
@@ -862,7 +862,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                 [
                   { id: 'all', label: 'All 100 Shades' },
                   { id: 'roles', label: '10 Core Roles' },
-                  { id: 'metallics', label: 'Metallics (10)' },
+                  { id: 'metallics', label: 'Metallics (20)' },
                   { id: 'skies', label: 'Skies (10)' },
                   { id: 'textured', label: 'Textured (20)' },
                 ] as const
@@ -1088,7 +1088,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   : scope === 'skies'
                     ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
                     : scope === 'metallics'
-                      ? '10 metallic finishes · 40 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
+                      ? '20 metallic finishes · 80 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
                       : scope === 'all'
                         ? '10 color families · 100 shade stops (50–900) + semantic aliases'
                         : '10 core semantic role anchors only'}

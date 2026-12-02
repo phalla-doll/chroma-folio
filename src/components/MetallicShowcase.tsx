@@ -17,7 +17,7 @@ interface MetallicShowcaseProps {
   onCopy: (value: string, label: string, hex: string) => void;
 }
 
-type MetallicFilter = 'all' | MetallicGroup;
+type MetallicFilter = 'all' | 'lib-1' | 'lib-2' | MetallicGroup;
 
 const ANGLE_OPTIONS: { angle: GradientAngle; label: string }[] = [
   { angle: 135, label: '135°' },
@@ -29,6 +29,7 @@ interface MetallicCardProps {
   finish: MetallicFinish;
   angle: GradientAngle;
   copyFormat: CopyFormat;
+  isHighlighted: boolean;
   onCopy: (value: string, label: string, hex: string) => void;
 }
 
@@ -36,6 +37,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
   finish,
   angle,
   copyFormat,
+  isHighlighted,
   onCopy,
 }) => {
   const [selectedPos, setSelectedPos] = useState<MetallicStopPosition>(33);
@@ -126,7 +128,11 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
   return (
     <article
       id={finish.id}
-      className="scroll-mt-32 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16] transition-all duration-200 overflow-hidden flex flex-col"
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
+        isHighlighted
+          ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
+          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
+      }`}
     >
       {/* Metallic Specular Gradient Plate */}
       <div
@@ -136,7 +142,9 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
         <div className="flex items-start justify-between gap-4">
           <div style={{ color: topLeftInk }} className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-75">
-              <span className="font-mono tabular-nums">{finish.index}/10</span>
+              <span className="font-mono tabular-nums">{finish.index}/20</span>
+              <span aria-hidden="true">/</span>
+              <span>Library {finish.library === 1 ? 'I' : 'II'}</span>
               <span aria-hidden="true">/</span>
               <span>{finish.finishType}</span>
             </div>
@@ -349,9 +357,39 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
 }) => {
   const [filter, setFilter] = useState<MetallicFilter>('all');
   const [angle, setAngle] = useState<GradientAngle>(135);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  const visibleMetallics =
-    filter === 'all' ? METALLICS : METALLICS.filter((m) => m.group === filter);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const visibleMetallics = METALLICS.filter((m) => {
+    if (filter === 'all') return true;
+    if (filter === 'lib-1') return m.library === 1;
+    if (filter === 'lib-2') return m.library === 2;
+    return m.group === filter;
+  });
+
+  const handleJumpToMetal = (metalId: string) => {
+    setFilter('all');
+    setHighlightedId(metalId);
+
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(metalId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedId(null);
+    }, 2000);
+  };
 
   return (
     <section
@@ -359,52 +397,24 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
       className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
     >
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10 sm:mb-12">
-          <div>
-            <p className="text-xs font-medium text-[#686F76]">
-              02 · Specular Material Finishes
-            </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
-              Metallic Gradients
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
-              Ten four-stop metallic material ramps (0%, 33%, 67%, 100%) spanning industrial
-              alloys and warm precious finishes—ready to copy as CSS gradients or individual
-              color stops.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            {/* Material Group Filter */}
-            <div
-              className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-              role="group"
-              aria-label="Filter metallic finishes"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All (10)' },
-                  { id: 'industrial', label: 'Industrial (5)' },
-                  { id: 'warm', label: 'Precious (5)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilter(opt.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                    filter === opt.id
-                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                      : 'text-[#54524E] hover:text-[#1F1E1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+        <div className="flex flex-col gap-6 mb-8 sm:mb-10">
+          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+            <div>
+              <p className="text-xs font-medium text-[#686F76]">
+                02 · Specular Material Finishes
+              </p>
+              <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+                Metallic Gradients
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+                Twenty four-stop metallic material ramps (0%, 33%, 67%, 100%) spanning Library I
+                classics and Library II rare alloys—ready to copy as CSS gradients or individual
+                color stops.
+              </p>
             </div>
 
             {/* Gradient Angle Selector */}
-            <div className="inline-flex items-center gap-2.5">
+            <div className="inline-flex items-center gap-2.5 self-start xl:self-auto">
               <span className="text-xs text-[#686F76] hidden sm:inline">Angle</span>
               <div
                 className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
@@ -428,6 +438,81 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Material & Library Filter Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+              role="group"
+              aria-label="Filter metallic finishes"
+            >
+              {(
+                [
+                  { id: 'all', label: 'All (20)' },
+                  { id: 'lib-1', label: 'Library I (10)' },
+                  { id: 'lib-2', label: 'Library II (10)' },
+                  { id: 'industrial', label: 'Industrial (11)' },
+                  { id: 'warm', label: 'Precious & Patina (9)' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setFilter(opt.id)}
+                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    filter === opt.id
+                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                      : 'text-[#54524E] hover:text-[#1F1E1C]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <span className="text-xs text-[#686F76] font-mono tabular-nums">
+              Showing {visibleMetallics.length} of {METALLICS.length} finishes
+            </span>
+          </div>
+        </div>
+
+        {/* 20-Metal Quick-Jump Specular Strip */}
+        <div className="mb-10 sm:mb-12">
+          <div
+            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
+            role="list"
+            aria-label="Index of all 20 metallic gradient finishes"
+          >
+            {METALLICS.map((finish) => {
+              const topInk = getReadableInk(finish.stops[0].hex);
+              const bottomInk = getReadableInk(finish.stops[3].hex);
+
+              return (
+                <button
+                  key={finish.id}
+                  type="button"
+                  role="listitem"
+                  onClick={() => handleJumpToMetal(finish.id)}
+                  style={{ background: buildMetallicGradient(finish, 180) }}
+                  className="group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F3F1EC]"
+                  title={`Jump to ${finish.index}. ${finish.name} (Library ${finish.library === 1 ? 'I' : 'II'})`}
+                >
+                  <div
+                    style={{ color: topInk }}
+                    className="flex items-center justify-between gap-1 font-mono text-[10px] font-medium opacity-80 tabular-nums"
+                  >
+                    <span>{finish.index}</span>
+                    <span className="opacity-70">{finish.library === 1 ? 'I' : 'II'}</span>
+                  </div>
+                  <div style={{ color: bottomInk }} className="min-w-0">
+                    <div className="text-[11px] font-medium leading-tight truncate opacity-95 group-hover:underline underline-offset-2">
+                      {finish.name}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -437,6 +522,7 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
               finish={finish}
               angle={angle}
               copyFormat={copyFormat}
+              isHighlighted={highlightedId === finish.id}
               onCopy={onCopy}
             />
           ))}
