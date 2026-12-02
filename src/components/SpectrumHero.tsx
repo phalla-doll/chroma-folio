@@ -141,7 +141,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handleBandCopy(e, activeFamily)}
-                  className={`p-2.5 rounded-lg border bg-[#FAF9F6] transition-[color,background-color,border-color,box-shadow] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
+                  className={`inline-flex items-center justify-center p-2.5 rounded-lg border bg-[#FAF9F6] transition-[color,background-color,border-color,box-shadow] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
                     isCopied
                       ? 'border-[#445941]/35 text-[#2E482C] shadow-[0_2px_6px_rgba(31,30,28,0.05)]'
                       : 'border-[#1F1E1C]/[0.09] text-[#1F1E1C] hover:border-[#1F1E1C]/[0.20] hover:bg-[#FAF9F6] hover:shadow-[0_2px_6px_rgba(31,30,28,0.05)]'

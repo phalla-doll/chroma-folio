@@ -165,7 +165,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                   setSelectedStep(family.mainShade);
                   setFocusedStep(family.mainShade);
                 }}
-                className={`p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+                className={`inline-flex items-center justify-center p-2 rounded-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
                   isLightSwatch
                     ? 'hover:bg-black/8 focus-visible:ring-[#1F1E1C]/40'
                     : 'hover:bg-white/15 focus-visible:ring-[#F3F1EC]/60'
