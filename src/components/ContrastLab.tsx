@@ -12,6 +12,12 @@ import {
   getColorVisionOption,
   simulateHex,
 } from '../utils/colorVision';
+import {
+  IconSwap,
+  NumberPopIn,
+  TextSwap,
+  useAvatarGroupHover,
+} from './TransitionPrimitives';
 
 export interface PairingSelection {
   familyId: string;
@@ -72,6 +78,17 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
   onChangeBackground,
   onChangeForeground,
 }) => {
+  const {
+    groupRef: bgRampRef,
+    onItemEnter: onBgRampEnter,
+    onGroupLeave: onBgRampLeave,
+  } = useAvatarGroupHover<HTMLDivElement>();
+  const {
+    groupRef: fgRampRef,
+    onItemEnter: onFgRampEnter,
+    onGroupLeave: onFgRampLeave,
+  } = useAvatarGroupHover<HTMLDivElement>();
+
   const bgFamily = PALETTE.find((c) => c.id === background.familyId) ?? PALETTE[0];
   const fgFamily = PALETTE.find((c) => c.id === foreground.familyId) ?? PALETTE[3];
 
@@ -208,11 +225,19 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
+                  ref={bgRampRef}
+                  onMouseLeave={onBgRampLeave}
+                  style={
+                    {
+                      '--avatar-lift': '-2.5px',
+                      '--avatar-scale': '1.03',
+                    } as React.CSSProperties
+                  }
                   className="mt-3 grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-0.5 sm:-mx-1"
                   role="group"
                   aria-label="Background shade steps"
                 >
-                  {SHADE_STEPS.map((s) => {
+                  {SHADE_STEPS.map((s, idx) => {
                     const isSelected = s === background.shade;
                     const hex = bgFamily.shades[s];
                     const ink = getReadableInk(hex);
@@ -223,8 +248,9 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         key={s}
                         type="button"
                         aria-pressed={isSelected}
+                        onMouseEnter={() => onBgRampEnter(idx)}
                         onClick={() => onChangeBackground({ ...background, shade: s })}
-                        className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
+                        className={`t-avatar group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
                           isSelected
                             ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.15] shadow-[0_1px_3px_rgba(31,30,28,0.06)]'
                             : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
@@ -319,11 +345,19 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
+                  ref={fgRampRef}
+                  onMouseLeave={onFgRampLeave}
+                  style={
+                    {
+                      '--avatar-lift': '-2.5px',
+                      '--avatar-scale': '1.03',
+                    } as React.CSSProperties
+                  }
                   className="mt-3 grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-0.5 sm:-mx-1"
                   role="group"
                   aria-label="Foreground shade steps"
                 >
-                  {SHADE_STEPS.map((s) => {
+                  {SHADE_STEPS.map((s, idx) => {
                     const isSelected = s === foreground.shade;
                     const hex = fgFamily.shades[s];
                     const ink = getReadableInk(hex);
@@ -334,8 +368,9 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                         key={s}
                         type="button"
                         aria-pressed={isSelected}
+                        onMouseEnter={() => onFgRampEnter(idx)}
                         onClick={() => onChangeForeground({ ...foreground, shade: s })}
-                        className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
+                        className={`t-avatar group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-[background-color,border-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
                           isSelected
                             ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.15] shadow-[0_1px_3px_rgba(31,30,28,0.06)]'
                             : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
@@ -379,14 +414,14 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
               <div className="flex items-baseline justify-between mb-1.5">
                 <span className="text-xs text-[#686F76]">Computed Contrast Ratio</span>
                 <span className="font-mono text-3xl font-medium text-[#1F1E1C] tabular-nums">
-                  {ratio.toFixed(2)} : 1
+                  <NumberPopIn value={ratio.toFixed(2)} /> : 1
                 </span>
               </div>
               {simulatedRatio !== null && activeVisionLabel ? (
                 <div className="flex items-center justify-between text-xs text-[#686F76] mb-4">
                   <span>Simulated ({activeVisionLabel})</span>
                   <span className="font-mono font-medium text-[#1F1E1C] tabular-nums">
-                    {simulatedRatio.toFixed(2)} : 1
+                    <NumberPopIn value={simulatedRatio.toFixed(2)} /> : 1
                   </span>
                 </div>
               ) : (
@@ -403,16 +438,16 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                   >
                     <span className="text-[#54524E]">{item.label}</span>
                     <span
-                      className={`inline-flex items-center gap-1 font-mono font-medium ${
+                      className={`inline-flex items-center gap-1 font-mono font-medium transition-colors duration-150 ${
                         item.pass ? 'text-[#445941]' : 'text-[#C23B38]'
                       }`}
                     >
-                      {item.pass ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      <span>{item.pass ? 'Pass' : 'Fail'}</span>
+                      <IconSwap
+                        state={item.pass ? 'a' : 'b'}
+                        iconA={<CheckCircle2 className="w-3.5 h-3.5" />}
+                        iconB={<XCircle className="w-3.5 h-3.5" />}
+                      />
+                      <TextSwap text={item.pass ? 'Pass' : 'Fail'} />
                     </span>
                   </div>
                 ))}

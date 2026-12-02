@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
 import { PALETTE, getContrastRatio } from '../data/palette';
 import { SegmentedControl, SegmentedOption } from './DesignSystemUI';
+import { NumberPopIn, TextSwap } from './TransitionPrimitives';
 
 type SurfaceTheme = 'paper' | 'stone' | 'graphite';
 
@@ -233,11 +234,15 @@ export const LivePreview: React.FC = () => {
               </div>
               <p className="mt-4 text-xs font-mono" style={{ color: theme.muted }}>
                 Active focus:{' '}
-                {selectedAction === 'primary'
-                  ? `${isDark ? '--indigo-500 (#5878FA)' : '--indigo-600 (#3A4FD1)'} for primary submit & navigation emphasis`
-                  : selectedAction === 'accent'
-                    ? '--coral-500 (#E26648) paired with dark Graphite ink for high legibility'
-                    : `${isDark ? '--crimson-400 (#F17771)' : '--crimson-600 (#C23B38)'} for destructive confirmation controls`}
+                <TextSwap
+                  text={
+                    selectedAction === 'primary'
+                      ? `${isDark ? '--indigo-500 (#5878FA)' : '--indigo-600 (#3A4FD1)'} for primary submit & navigation emphasis`
+                      : selectedAction === 'accent'
+                        ? '--coral-500 (#E26648) paired with dark Graphite ink for high legibility'
+                        : `${isDark ? '--crimson-400 (#F17771)' : '--crimson-600 (#C23B38)'} for destructive confirmation controls`
+                  }
+                />
               </p>
             </div>
 
@@ -268,7 +273,7 @@ export const LivePreview: React.FC = () => {
                     />
                   </div>
                   <div className="mt-2 font-mono text-2xl font-medium tabular-nums">
-                    {m.value}
+                    <NumberPopIn value={m.value.replace(':1', '')} />:1
                   </div>
                   <div className="mt-1 text-[11px] truncate" style={{ color: theme.muted }}>
                     {m.role}
