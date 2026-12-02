@@ -419,6 +419,58 @@ export function getReadableInk(bgHex: string): string {
   return onDark >= onLight ? '#1F1E1C' : '#F3F1EC';
 }
 
+export interface GradientStopSample {
+  position: number;
+  hex: string;
+}
+
+/**
+ * Samples an interpolated sRGB hex color at `percent` (0–100) along a linear gradient's stops.
+ */
+export function sampleLinearGradientHex(
+  stops: readonly GradientStopSample[],
+  percent: number
+): string {
+  if (stops.length === 0) return '#F3F1EC';
+  if (stops.length === 1 || percent <= stops[0].position) return stops[0].hex;
+  const last = stops[stops.length - 1];
+  if (percent >= last.position) return last.hex;
+
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i];
+    const b = stops[i + 1];
+    if (percent >= a.position && percent <= b.position) {
+      const span = b.position - a.position;
+      const t = span <= 0 ? 0 : (percent - a.position) / span;
+      const [r1, g1, b1] = hexToRgbTuple(a.hex);
+      const [r2, g2, b2] = hexToRgbTuple(b.hex);
+      const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+      return `#${toHex(r1 + (r2 - r1) * t)}${toHex(g1 + (g2 - g1) * t)}${toHex(b1 + (b2 - b1) * t)}`;
+    }
+  }
+  return last.hex;
+}
+
+/**
+ * Computes readable corner inks for wide gradient card headers across 90°, 135°, and 180° angles.
+ */
+export function getLinearCornerInks(
+  stops: readonly GradientStopSample[],
+  angle: 90 | 135 | 180
+): { topLeftInk: string; bottomLeftInk: string; bottomRightInk: string } {
+  // Sample points account for label inset (~10% horizontally, ~15% vertically) and
+  // CSS 135deg gradient projection t = (x + y) / (W + H) on wide specimen plates.
+  const topLeftPos = angle === 90 ? 6 : 8;
+  const bottomLeftPos = angle === 90 ? 6 : angle === 180 ? 88 : 28;
+  const bottomRightPos = angle === 90 ? 90 : angle === 180 ? 88 : 85;
+
+  return {
+    topLeftInk: getReadableInk(sampleLinearGradientHex(stops, topLeftPos)),
+    bottomLeftInk: getReadableInk(sampleLinearGradientHex(stops, bottomLeftPos)),
+    bottomRightInk: getReadableInk(sampleLinearGradientHex(stops, bottomRightPos)),
+  };
+}
+
 export function getShadeValues(family: ColorFamily, step: ShadeStep) {
   const hex = family.shades[step];
   const isMain = step === family.mainShade;
