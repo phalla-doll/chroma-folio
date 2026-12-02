@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, Check, Clock, Copy } from 'lucide-react';
+import { ArrowDownRight, Clock } from 'lucide-react';
 import { CopyFormat, getReadableInk } from '../data/palette';
 import {
   SKY_GRADIENTS,
@@ -12,6 +12,11 @@ import {
   getSkyStopValues,
 } from '../data/skies';
 import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
+import {
+  CopyButtonContent,
+  NumberPopIn,
+  useAvatarGroupHover,
+} from './TransitionPrimitives';
 
 interface SkyShowcaseProps {
   copyFormat: CopyFormat;
@@ -54,6 +59,11 @@ const SkyCard: React.FC<SkyCardProps> = ({
 
   const stopRefs = useRef<Partial<Record<SkyStopPosition, HTMLButtonElement | null>>>({});
   const copyTimerRef = useRef<number | null>(null);
+  const {
+    groupRef: rampGroupRef,
+    onItemEnter: onRampItemEnter,
+    onGroupLeave: onRampGroupLeave,
+  } = useAvatarGroupHover<HTMLDivElement>();
 
   useEffect(() => {
     return () => {
@@ -141,7 +151,7 @@ const SkyCard: React.FC<SkyCardProps> = ({
   return (
     <article
       id={sky.id}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -176,17 +186,12 @@ const SkyCard: React.FC<SkyCardProps> = ({
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/80 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/14 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/85"
           >
-            {recentCopiedKey === 'gradient' ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#AEC5AB]" aria-hidden="true" />
-                <span>Copied CSS</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Copy CSS</span>
-              </>
-            )}
+            <CopyButtonContent
+              copied={recentCopiedKey === 'gradient'}
+              idleLabel="Copy CSS"
+              copiedLabel="Copied CSS"
+              checkClassName="text-[#AEC5AB]"
+            />
           </button>
         </div>
 
@@ -217,6 +222,14 @@ const SkyCard: React.FC<SkyCardProps> = ({
         </div>
 
         <div
+          ref={rampGroupRef}
+          onMouseLeave={onRampGroupLeave}
+          style={
+            {
+              '--avatar-lift': '-3px',
+              '--avatar-scale': '1.03',
+            } as React.CSSProperties
+          }
           className="grid grid-cols-4 gap-1.5 -mx-1.5"
           role="radiogroup"
           aria-label={`${sky.name} sky gradient stops. Use arrow keys to navigate and Enter to copy.`}
@@ -240,6 +253,8 @@ const SkyCard: React.FC<SkyCardProps> = ({
                 title={`Copy ${sky.name} ${stop.label} (${stop.hex})`}
                 primaryLabel={stop.label}
                 secondaryLabel={`${stop.position}%`}
+                className="t-avatar"
+                onMouseEnter={() => onRampItemEnter(idx)}
                 onFocus={() => setFocusedPos(stop.position)}
                 onKeyDown={(e) => handleStopKeyDown(e, idx, stop.position)}
                 onClick={() => handleSelectStop(stop.position)}
@@ -350,7 +365,8 @@ export const SkyShowcase: React.FC<SkyShowcaseProps> = ({ copyFormat, onCopy }) 
             />
 
             <span className="text-xs text-[#686F76] font-mono tabular-nums">
-              Showing {visibleSkies.length} of {SKY_GRADIENTS.length} solar hours
+              Showing <NumberPopIn value={String(visibleSkies.length)} /> of {SKY_GRADIENTS.length}{' '}
+              solar hours
             </span>
           </div>
         </div>
@@ -387,7 +403,7 @@ export const SkyShowcase: React.FC<SkyShowcaseProps> = ({ copyFormat, onCopy }) 
                   >
                     <span>{sky.time}</span>
                     <ArrowDownRight
-                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-150"
+                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-[opacity,transform] duration-150"
                       aria-hidden="true"
                     />
                   </div>

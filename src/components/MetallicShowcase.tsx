@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, Check, Copy } from 'lucide-react';
+import { ArrowDownRight } from 'lucide-react';
 import {
   GradientAngle,
   METALLICS,
@@ -12,6 +12,11 @@ import {
 } from '../data/metallics';
 import { CopyFormat, getReadableInk } from '../data/palette';
 import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
+import {
+  CopyButtonContent,
+  NumberPopIn,
+  useAvatarGroupHover,
+} from './TransitionPrimitives';
 
 interface MetallicShowcaseProps {
   copyFormat: CopyFormat;
@@ -55,6 +60,11 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
 
   const stopRefs = useRef<Partial<Record<MetallicStopPosition, HTMLButtonElement | null>>>({});
   const copyTimerRef = useRef<number | null>(null);
+  const {
+    groupRef: rampGroupRef,
+    onItemEnter: onRampItemEnter,
+    onGroupLeave: onRampGroupLeave,
+  } = useAvatarGroupHover<HTMLDivElement>();
 
   useEffect(() => {
     return () => {
@@ -143,7 +153,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
   return (
     <article
       id={finish.id}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -180,17 +190,12 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/80 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/14 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/85"
           >
-            {recentCopiedKey === 'gradient' ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#AEC5AB]" aria-hidden="true" />
-                <span>Copied CSS</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Copy CSS</span>
-              </>
-            )}
+            <CopyButtonContent
+              copied={recentCopiedKey === 'gradient'}
+              idleLabel="Copy CSS"
+              copiedLabel="Copied CSS"
+              checkClassName="text-[#AEC5AB]"
+            />
           </button>
         </div>
 
@@ -220,6 +225,14 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
         </div>
 
         <div
+          ref={rampGroupRef}
+          onMouseLeave={onRampGroupLeave}
+          style={
+            {
+              '--avatar-lift': '-3px',
+              '--avatar-scale': '1.03',
+            } as React.CSSProperties
+          }
           className="grid grid-cols-4 gap-1.5 -mx-1.5"
           role="radiogroup"
           aria-label={`${finish.name} metallic gradient stops. Use arrow keys to navigate and Enter to copy.`}
@@ -243,6 +256,8 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
                 title={`Copy ${finish.name} ${stop.position}% (${stop.hex})`}
                 primaryLabel={`${stop.position}%`}
                 secondaryLabel={stop.label}
+                className="t-avatar"
+                onMouseEnter={() => onRampItemEnter(idx)}
                 onFocus={() => setFocusedPos(stop.position)}
                 onKeyDown={(e) => handleStopKeyDown(e, idx, stop.position)}
                 onClick={() => handleSelectStop(stop.position)}
@@ -361,7 +376,8 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
             />
 
             <span className="text-xs text-[#686F76] font-mono tabular-nums">
-              Showing {visibleMetallics.length} of {METALLICS.length} finishes
+              Showing <NumberPopIn value={String(visibleMetallics.length)} /> of{' '}
+              {METALLICS.length} finishes
             </span>
           </div>
         </div>
@@ -400,7 +416,7 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
                       {finish.index} · {finish.library === 1 ? 'I' : 'II'}
                     </span>
                     <ArrowDownRight
-                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-150"
+                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-[opacity,transform] duration-150"
                       aria-hidden="true"
                     />
                   </div>
