@@ -17,6 +17,11 @@ import { MetallicShowcase } from './components/MetallicShowcase';
 import { SkyShowcase } from './components/SkyShowcase';
 import { SpectrumHero } from './components/SpectrumHero';
 import { TexturedShowcase } from './components/TexturedShowcase';
+import {
+  NumberPopIn,
+  SuccessCheck,
+  TextSwap,
+} from './components/TransitionPrimitives';
 import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
 import { ColorVisionMode } from './utils/colorVision';
 
@@ -24,6 +29,7 @@ type FilterOption = 'all' | ColorGroup;
 type ViewMode = 'cards' | 'matrix';
 
 interface CopyToastState {
+  id: number;
   value: string;
   label: string;
   hex: string;
@@ -44,6 +50,7 @@ export default function App() {
   const [isComparingOriginal, setIsComparingOriginal] = useState<boolean>(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [toast, setToast] = useState<CopyToastState | null>(null);
+  const [lastToast, setLastToast] = useState<CopyToastState | null>(null);
 
   const [contrastBg, setContrastBg] = useState<PairingSelection>({
     familyId: 'paper',
@@ -55,6 +62,7 @@ export default function App() {
   });
 
   const toastTimerRef = useRef<number | null>(null);
+  const toastIdRef = useRef<number>(0);
   const highlightTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -79,7 +87,15 @@ export default function App() {
       });
     }
 
-    setToast({ value, label, hex });
+    toastIdRef.current += 1;
+    const nextToast: CopyToastState = {
+      id: toastIdRef.current,
+      value,
+      label,
+      hex,
+    };
+    setToast(nextToast);
+    setLastToast(nextToast);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
@@ -140,6 +156,7 @@ export default function App() {
 
   const visibleFamilies =
     filter === 'all' ? PALETTE : PALETTE.filter((c) => c.group === filter);
+  const displayToast = toast ?? lastToast;
 
   return (
     <div className="min-h-screen bg-[#F3F1EC] text-[#1F1E1C] flex flex-col">
@@ -240,31 +257,49 @@ export default function App() {
                 />
 
                 <span className="text-xs text-[#686F76] font-mono tabular-nums">
-                  Showing {visibleFamilies.length} of {PALETTE.length} scales
+                  Showing <NumberPopIn value={String(visibleFamilies.length)} /> of{' '}
+                  {PALETTE.length} scales
                 </span>
               </div>
             </div>
 
-            {viewMode === 'cards' ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {visibleFamilies.map((family) => (
-                  <ColorCard
-                    key={family.id}
-                    family={family}
-                    copyFormat={copyFormat}
-                    isHighlighted={highlightedId === family.id}
-                    onCopy={handleCopy}
-                    onOpenInContrast={handleOpenInContrast}
-                  />
-                ))}
+            <div
+              className="t-page-slide t-page-slide--flow overflow-hidden -m-2 p-2"
+              data-page={viewMode === 'cards' ? '1' : '2'}
+            >
+              <div
+                className="t-page"
+                data-page-id="1"
+                aria-hidden={viewMode !== 'cards'}
+                inert={viewMode !== 'cards' || undefined}
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {visibleFamilies.map((family) => (
+                    <ColorCard
+                      key={family.id}
+                      family={family}
+                      copyFormat={copyFormat}
+                      isHighlighted={highlightedId === family.id}
+                      onCopy={handleCopy}
+                      onOpenInContrast={handleOpenInContrast}
+                    />
+                  ))}
+                </div>
               </div>
-            ) : (
-              <CompactMatrix
-                families={visibleFamilies}
-                copyFormat={copyFormat}
-                onCopy={handleCopy}
-              />
-            )}
+
+              <div
+                className="t-page"
+                data-page-id="2"
+                aria-hidden={viewMode !== 'matrix'}
+                inert={viewMode !== 'matrix' || undefined}
+              >
+                <CompactMatrix
+                  families={visibleFamilies}
+                  copyFormat={copyFormat}
+                  onCopy={handleCopy}
+                />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -324,24 +359,40 @@ export default function App() {
       {/* Copy Confirmation Toast */}
       <div
         aria-live="polite"
-        className={`fixed bottom-6 right-6 z-50 transition-all duration-200 pointer-events-none ${
-          toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-        }`}
+        data-open={toast ? 'true' : 'false'}
+        style={{ '--panel-translate-y': '16px' } as React.CSSProperties}
+        className="t-panel-slide fixed bottom-6 right-6 z-50 !pointer-events-none"
       >
-        {toast && (
+        {displayToast && (
           <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] ring-1 ring-white/[0.09] shadow-[0_12px_30px_rgba(31,30,28,0.18)] max-w-sm">
             <span
-              className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-white/25 shrink-0"
-              style={{ backgroundColor: toast.hex }}
+              className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-white/25 shrink-0 transition-colors duration-150"
+              style={{ backgroundColor: displayToast.hex }}
               aria-hidden="true"
             />
             <div className="min-w-0">
               <div className="text-xs font-medium flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#AEC5AB] shrink-0" />
-                <span className="truncate">Copied {toast.label}</span>
+                <SuccessCheck
+                  active={Boolean(toast)}
+                  replayKey={displayToast.id}
+                  className="shrink-0"
+                  style={
+                    {
+                      '--check-y-amount': '8px',
+                      '--check-blur-from': '3px',
+                    } as React.CSSProperties
+                  }
+                >
+                  <Check className="w-3.5 h-3.5 text-[#AEC5AB]" />
+                </SuccessCheck>
+                <span className="truncate">
+                  <TextSwap text={`Copied ${displayToast.label}`} />
+                </span>
               </div>
               <div className="font-mono text-[11px] text-[#A3A19F] truncate tabular-nums">
-                {toast.value.length > 44 ? `${toast.value.slice(0, 44)}…` : toast.value}
+                {displayToast.value.length > 44
+                  ? `${displayToast.value.slice(0, 44)}…`
+                  : displayToast.value}
               </div>
             </div>
           </div>

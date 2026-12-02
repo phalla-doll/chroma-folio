@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import {
   ColorFamily,
   CopyFormat,
@@ -10,6 +10,11 @@ import {
   getShadeValues,
 } from '../data/palette';
 import { ActiveSelectionDot, getSwatchFrameClasses, PaperContrastReadout } from './DesignSystemUI';
+import {
+  CopyButtonContent,
+  TextSwap,
+  useAvatarGroupHover,
+} from './TransitionPrimitives';
 
 interface ColorCardProps {
   family: ColorFamily;
@@ -33,6 +38,12 @@ export const ColorCard: React.FC<ColorCardProps> = ({
 
   const shadeButtonRefs = useRef<Partial<Record<ShadeStep, HTMLButtonElement | null>>>({});
   const copyTimerRef = useRef<number | null>(null);
+  const lastNoteRef = useRef<string | null>(null);
+  const {
+    groupRef: rampGroupRef,
+    onItemEnter: onRampItemEnter,
+    onGroupLeave: onRampGroupLeave,
+  } = useAvatarGroupHover<HTMLDivElement>();
 
   useEffect(() => {
     return () => {
@@ -44,6 +55,9 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   const heroInk = getReadableInk(active.hex);
   const isLightSwatch = heroInk === '#1F1E1C';
   const activeNote = family.notes?.[selectedStep];
+  if (activeNote) {
+    lastNoteRef.current = activeNote;
+  }
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -109,7 +123,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   return (
     <article
       id={`swatch-${family.id}`}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -178,17 +192,11 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                   : 'bg-[#F3F1EC]/15 hover:bg-[#F3F1EC]/24 text-[#F3F1EC] focus-visible:ring-[#F3F1EC]/60'
               }`}
             >
-              {recentCopiedKey === 'hero' ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span className="font-mono tabular-nums">{active.hex}</span>
-                </>
-              )}
+              <CopyButtonContent
+                copied={recentCopiedKey === 'hero'}
+                idleLabel={active.hex}
+                labelClassName="font-mono tabular-nums"
+              />
             </button>
           </div>
         </div>
@@ -215,6 +223,14 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         </div>
 
         <div
+          ref={rampGroupRef}
+          onMouseLeave={onRampGroupLeave}
+          style={
+            {
+              '--avatar-lift': '-3px',
+              '--avatar-scale': '1.03',
+            } as React.CSSProperties
+          }
           className="grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-1 -mx-1"
           role="radiogroup"
           aria-label={`${family.name} shade scale. Use arrow keys to navigate shades and Enter to select.`}
@@ -245,10 +261,11 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 aria-checked={isSelected}
                 aria-label={`${family.name} ${step}, ${hex}${isMain ? ', main shade' : ''}`}
                 tabIndex={isFocusedTarget ? 0 : -1}
+                onMouseEnter={() => onRampItemEnter(index)}
                 onFocus={() => setFocusedStep(step)}
                 onKeyDown={(e) => handleShadeKeyDown(e, index)}
                 onClick={() => handleSelectShade(step)}
-                className="group flex flex-col items-center gap-1.5 p-1 rounded-[9px] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/65 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6]"
+                className="t-avatar group flex flex-col items-center gap-1.5 p-1 rounded-[9px] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/65 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6]"
                 title={`${family.name} ${step} — ${hex} (click or press Enter to select & copy)`}
               >
                 <span
@@ -297,7 +314,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>HEX</span>
             <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1] font-medium">
-              {recentCopiedKey === 'spec-hex' ? 'Copied' : 'Copy'}
+              <TextSwap text={recentCopiedKey === 'spec-hex' ? 'Copied' : 'Copy'} />
             </span>
           </div>
           <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
@@ -320,7 +337,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>RGB</span>
             <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1] font-medium">
-              {recentCopiedKey === 'spec-rgb' ? 'Copied' : 'Copy'}
+              <TextSwap text={recentCopiedKey === 'spec-rgb' ? 'Copied' : 'Copy'} />
             </span>
           </div>
           <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums">
@@ -343,7 +360,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           <div className="flex items-center justify-between text-[11px] text-[#686F76]">
             <span>OKLCH</span>
             <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[#3A4FD1] font-medium">
-              {recentCopiedKey === 'spec-oklch' ? 'Copied' : 'Copy'}
+              <TextSwap text={recentCopiedKey === 'spec-oklch' ? 'Copied' : 'Copy'} />
             </span>
           </div>
           <div className="mt-1 font-mono text-sm font-medium text-[#1F1E1C] tabular-nums truncate">
@@ -353,9 +370,21 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       </div>
 
       {/* Optional verification footnote directly above footer */}
-      {activeNote && (
-        <div className="px-6 sm:px-7 py-2.5 bg-[#EFEBE2]/60 border-t border-[#1F1E1C]/[0.07] text-[11px] text-[#54524E]">
-          Archival note: {activeNote}
+      {family.notes && (
+        <div
+          className={`t-collapse ${activeNote ? 'border-t border-[#1F1E1C]/[0.07]' : ''}`}
+          data-open={activeNote ? 'true' : 'false'}
+          aria-hidden={!activeNote}
+        >
+          <div className="t-collapse-inner bg-[#EFEBE2]/60">
+            <div
+              data-open={activeNote ? 'true' : 'false'}
+              style={{ '--panel-translate-y': '8px' } as React.CSSProperties}
+              className="t-panel-slide px-6 sm:px-7 py-2.5 text-[11px] text-[#54524E]"
+            >
+              Archival note: {activeNote ?? lastNoteRef.current}
+            </div>
+          </div>
         </div>
       )}
 

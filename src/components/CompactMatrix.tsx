@@ -138,6 +138,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
             meetsAA={inspected.meetsAAOnPaper}
             ratio={inspected.ratioOnPaper}
             compact
+            animateRatio={false}
           />
           <span className="text-[#686F76]">
             Light {inspected.ratioOnLight.toFixed(1)} · Dark{' '}
@@ -216,7 +217,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                         onKeyDown={(e) => handleCellKeyDown(e, family, step, rowIdx, colIdx)}
                         onClick={() => handleSelectCell(family, step, rowIdx, colIdx)}
                         style={{ backgroundColor: hex, color: ink }}
-                        className={`group relative w-full h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-all duration-150 focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
+                        className={`group relative w-full h-12 rounded-[7px] flex flex-col items-center justify-center cursor-pointer transition-[box-shadow,transform] duration-150 focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-[#3A4FD1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] ${
                           isSelected
                             ? isDarkCell
                               ? 'shadow-[inset_0_0_0_2px_rgba(243,241,236,0.65),0_2px_6px_rgba(31,30,28,0.14)]'
@@ -240,24 +241,28 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
                         >
                           {hex}
                         </span>
-                        {isSelected ? (
+                        <span
+                          className="t-badge t-badge--cell"
+                          data-open={isSelected ? 'true' : 'false'}
+                          aria-hidden="true"
+                        >
                           <span
-                            className={`absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                            className={`t-badge-dot w-3.5 h-3.5 rounded-full flex items-center justify-center ${
                               isDarkCell
                                 ? 'bg-white/22 text-[#F3F1EC]'
                                 : 'bg-[#1F1E1C]/14 text-[#1F1E1C]'
                             }`}
-                            aria-hidden="true"
                           >
                             <Check className="w-2.5 h-2.5 stroke-[2.75]" />
                           </span>
-                        ) : isMain ? (
+                        </span>
+                        {!isSelected && isMain && (
                           <span
                             className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full opacity-90"
                             style={{ backgroundColor: ink }}
                             aria-hidden="true"
                           />
-                        ) : null}
+                        )}
                       </button>
                     </div>
                   );
