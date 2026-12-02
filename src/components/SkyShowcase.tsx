@@ -151,7 +151,7 @@ const SkyCard: React.FC<SkyCardProps> = ({
   return (
     <article
       id={sky.id}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'

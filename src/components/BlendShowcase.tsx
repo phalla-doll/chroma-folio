@@ -161,7 +161,7 @@ const BlendCard: React.FC<BlendCardProps> = ({
   return (
     <article
       id={blend.id}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -368,13 +368,13 @@ export const BlendShowcase: React.FC<BlendShowcaseProps> = ({ copyFormat, onCopy
               <div
                 aria-hidden={renderStyle !== 'linear'}
                 inert={renderStyle !== 'linear' || undefined}
-                className={`inline-flex items-center overflow-hidden transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`inline-flex items-center overflow-hidden transition-[max-width] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
                   renderStyle === 'linear' ? 'max-w-[260px]' : 'max-w-0 pointer-events-none'
                 }`}
               >
                 <div
                   data-open={renderStyle === 'linear' ? 'true' : 'false'}
-                  style={{ '--panel-translate-y': '6px' } as React.CSSProperties}
+                  style={{ '--panel-translate-y': 'var(--distance-base)' } as React.CSSProperties}
                   className="t-panel-slide inline-flex items-center gap-2.5 whitespace-nowrap"
                 >
                   <span className="text-xs text-[#686F76] hidden sm:inline">Angle</span>

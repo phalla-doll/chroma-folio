@@ -166,7 +166,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
   return (
     <article
       id={gradient.id}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -290,7 +290,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
             <div className="t-collapse-inner">
               <p
                 data-open={activeStop.note ? 'true' : 'false'}
-                style={{ '--panel-translate-y': '8px' } as React.CSSProperties}
+                style={{ '--panel-translate-y': 'var(--distance-base)' } as React.CSSProperties}
                 className="t-panel-slide mt-3 flex items-start gap-1.5 text-[11px] text-[#686F76] leading-snug"
               >
                 <Info className="w-3.5 h-3.5 text-[#686F76] shrink-0 mt-px" aria-hidden="true" />
