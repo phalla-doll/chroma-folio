@@ -10,7 +10,7 @@ import {
   formatMetallicStopCopy,
   getMetallicStopValues,
 } from '../data/metallics';
-import { CopyFormat, getReadableInk } from '../data/palette';
+import { CopyFormat, getLinearCornerInks, getReadableInk } from '../data/palette';
 import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 import {
   CopyButtonContent,
@@ -77,16 +77,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
   const activeVals = getMetallicStopValues(finish, activeStop);
   const gradientCss = buildMetallicGradient(finish, angle);
 
-  // Corner ink accurately computed for 135°, 90°, and 180° linear angles
-  const topLeftInk = getReadableInk(finish.stops[0].hex);
-  const bottomRightInk = getReadableInk(finish.stops[3].hex);
-  const bottomLeftHex =
-    angle === 90
-      ? finish.stops[0].hex
-      : angle === 180
-        ? finish.stops[3].hex
-        : finish.stops[2].hex;
-  const bottomLeftInk = getReadableInk(bottomLeftHex);
+  const { topLeftInk, bottomLeftInk, bottomRightInk } = getLinearCornerInks(finish.stops, angle);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);

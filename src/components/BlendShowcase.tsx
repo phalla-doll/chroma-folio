@@ -11,7 +11,7 @@ import {
   formatBlendStopCopy,
   getBlendStopValues,
 } from '../data/blends';
-import { CopyFormat, getReadableInk } from '../data/palette';
+import { CopyFormat, getLinearCornerInks, getReadableInk } from '../data/palette';
 import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 import {
   CopyButtonContent,
@@ -83,18 +83,14 @@ const BlendCard: React.FC<BlendCardProps> = ({
   const activeVals = getBlendStopValues(blend, activeStop);
   const backgroundCss = buildBlendBackground(blend, renderStyle, angle);
 
-  // Stop 0 anchors top-left and Stop 3 anchors bottom-right in both Mesh and Linear modes
-  const topLeftInk = getReadableInk(blend.stops[0].hex);
-  const bottomRightInk = getReadableInk(blend.stops[3].hex);
-  const bottomLeftHex =
+  const { topLeftInk, bottomLeftInk, bottomRightInk } =
     renderStyle === 'mesh'
-      ? blend.stops[2].hex
-      : angle === 90
-        ? blend.stops[0].hex
-        : angle === 180
-          ? blend.stops[3].hex
-          : blend.stops[2].hex;
-  const bottomLeftInk = getReadableInk(bottomLeftHex);
+      ? {
+          topLeftInk: getReadableInk(blend.stops[0].hex),
+          bottomLeftInk: getReadableInk(blend.stops[2].hex),
+          bottomRightInk: getReadableInk(blend.stops[3].hex),
+        }
+      : getLinearCornerInks(blend.stops, angle);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -416,7 +412,9 @@ export const BlendShowcase: React.FC<BlendShowcaseProps> = ({ copyFormat, onCopy
           >
             {GRADIENT_BLENDS.map((blend) => {
               const topInk = getReadableInk(blend.stops[0].hex);
-              const bottomInk = getReadableInk(blend.stops[3].hex);
+              const bottomInk = getReadableInk(
+                renderStyle === 'mesh' ? blend.stops[2].hex : blend.stops[3].hex
+              );
               const isLightTop = topInk === '#1F1E1C';
 
               return (

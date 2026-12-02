@@ -12,7 +12,7 @@ import {
   formatGemstoneStopCopy,
   getGemstoneStopValues,
 } from '../data/gemstones';
-import { CopyFormat, getReadableInk } from '../data/palette';
+import { CopyFormat, getLinearCornerInks, getReadableInk } from '../data/palette';
 import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 import {
   CopyButtonContent,
@@ -85,16 +85,15 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
   const gradientCss = buildGemstoneGradient(gem, angle, rampMode);
   const tailwindClass = buildGemstoneTailwindClass(gem, angle);
 
-  // Corner ink accurately computed for 135°, 90°, and 180° linear angles
-  const topLeftInk = getReadableInk(gem.stops[0].hex);
-  const bottomRightInk = getReadableInk(gem.stops[4].hex);
-  const bottomLeftHex =
-    angle === 90
-      ? gem.stops[0].hex
-      : angle === 180
-        ? gem.stops[4].hex
-        : gem.stops[2].hex;
-  const bottomLeftInk = getReadableInk(bottomLeftHex);
+  const activeRampStops =
+    rampMode === 'tailwind'
+      ? [
+          { position: 0, hex: gem.stops[0].hex },
+          { position: 50, hex: gem.stops[2].hex },
+          { position: 100, hex: gem.stops[4].hex },
+        ]
+      : gem.stops;
+  const { topLeftInk, bottomLeftInk, bottomRightInk } = getLinearCornerInks(activeRampStops, angle);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);

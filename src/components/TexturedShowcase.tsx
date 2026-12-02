@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, Info, Layers } from 'lucide-react';
-import { CopyFormat, getReadableInk } from '../data/palette';
+import { CopyFormat, getLinearCornerInks, getReadableInk } from '../data/palette';
 import {
   TEXTURED_GRADIENTS,
   TextureCategory,
@@ -90,16 +90,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
     lastNoteRef.current = activeStop.note;
   }
 
-  // Corner ink accurately computed for 180°, 135°, and 90° linear angles
-  const topLeftInk = getReadableInk(gradient.stops[0].hex);
-  const bottomRightInk = getReadableInk(gradient.stops[4].hex);
-  const bottomLeftHex =
-    angle === 90
-      ? gradient.stops[0].hex
-      : angle === 180
-        ? gradient.stops[4].hex
-        : gradient.stops[2].hex;
-  const bottomLeftInk = getReadableInk(bottomLeftHex);
+  const { topLeftInk, bottomLeftInk, bottomRightInk } = getLinearCornerInks(gradient.stops, angle);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);

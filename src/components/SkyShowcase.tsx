@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, Clock } from 'lucide-react';
-import { CopyFormat, getReadableInk } from '../data/palette';
+import { CopyFormat, getLinearCornerInks, getReadableInk } from '../data/palette';
 import {
   SKY_GRADIENTS,
   SkyAngle,
@@ -75,16 +75,7 @@ const SkyCard: React.FC<SkyCardProps> = ({
   const activeVals = getSkyStopValues(sky, activeStop);
   const gradientCss = buildSkyGradient(sky, angle);
 
-  // Corner ink accurately computed for 180°, 135°, and 90° linear angles
-  const topLeftInk = getReadableInk(sky.stops[0].hex);
-  const bottomRightInk = getReadableInk(sky.stops[3].hex);
-  const bottomLeftHex =
-    angle === 90
-      ? sky.stops[0].hex
-      : angle === 180
-        ? sky.stops[3].hex
-        : sky.stops[2].hex;
-  const bottomLeftInk = getReadableInk(bottomLeftHex);
+  const { topLeftInk, bottomLeftInk, bottomRightInk } = getLinearCornerInks(sky.stops, angle);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -409,7 +400,7 @@ export const SkyShowcase: React.FC<SkyShowcaseProps> = ({ copyFormat, onCopy }) 
                   </div>
                   <span
                     style={{ color: bottomInk }}
-                    className="text-[11px] font-medium leading-tight truncate opacity-95 group-hover:underline underline-offset-2"
+                    className="text-[11px] font-medium leading-[1.2] opacity-95 group-hover:underline underline-offset-2"
                   >
                     {sky.name}
                   </span>
