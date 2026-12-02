@@ -933,7 +933,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               />
               {!downloadedPreset && (
                 <ChevronDown
-                  className={`w-3.5 h-3.5 opacity-80 transition-transform duration-150 ${
+                  className={`w-3.5 h-3.5 opacity-80 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
                     themeMenuOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -1137,7 +1137,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
             >
               <div
                 data-open={activeMeta.isJson && jsonOutline.length > 0 ? 'true' : 'false'}
-                style={{ '--panel-translate-y': '10px' } as React.CSSProperties}
+                style={{ '--panel-translate-y': 'var(--distance-base)' } as React.CSSProperties}
                 className="t-panel-slide p-4 max-h-48 lg:max-h-[480px] overflow-y-auto lg:w-64 xl:w-72"
               >
                 <div className="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-white/[0.06]">
@@ -1208,7 +1208,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                       <div
                         key={index}
                         data-code-line={index}
-                        className={`flex gap-5 px-2 -mx-2 rounded-xs transition-colors duration-300 ${
+                        className={`flex gap-5 px-2 -mx-2 rounded-xs transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
                           isJumpTarget
                             ? 'bg-[#3A4FD1]/28 ring-1 ring-inset ring-[#7E9AFF]/40'
                             : 'hover:bg-white/[0.03]'

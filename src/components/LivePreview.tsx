@@ -153,7 +153,7 @@ export const LivePreview: React.FC = () => {
             borderColor: theme.border,
             color: theme.ink,
           }}
-          className={`rounded-xl border p-6 sm:p-10 transition-colors duration-200 ${
+          className={`rounded-xl border p-6 sm:p-10 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
             isDark ? 'tracking-[0.01em]' : ''
           }`}
         >

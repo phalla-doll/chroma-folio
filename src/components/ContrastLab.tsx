@@ -458,7 +458,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
           {/* Live Specimen Preview */}
           <div
             style={{ backgroundColor: bgHex, color: fgHex }}
-            className="lg:col-span-7 rounded-xl border border-[#1F1E1C]/[0.085] p-8 sm:p-11 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
+            className="lg:col-span-7 rounded-xl border border-[#1F1E1C]/[0.085] p-8 sm:p-11 flex flex-col justify-between transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] min-h-[380px]"
           >
             <div className="flex items-center justify-between text-xs opacity-80 font-mono tabular-nums">
               <span>
