@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ColorVisionMode } from '../utils/colorVision';
 import { VisionModeToggle } from './ColorVisionControls';
+import { useDropdownTransition } from './TransitionPrimitives';
 
 interface HeaderProps {
   visionMode: ColorVisionMode;
@@ -67,6 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('swatches');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const menuRef = useDropdownTransition<HTMLDivElement>(collectionsOpen);
 
   useEffect(() => {
     if (!collectionsOpen) return;
@@ -157,47 +159,49 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </button>
 
-            {collectionsOpen && (
-              <div
-                role="menu"
-                aria-label="Gradient collections"
-                className="absolute left-1/2 -translate-x-1/2 mt-3 w-[300px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.10] shadow-[0_12px_32px_rgba(31,30,28,0.09)] p-1.5 z-50"
-              >
-                {COLLECTION_LINKS.map((item) => {
-                  const isCurrent = activeSection === item.id;
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      role="menuitem"
-                      onClick={() => setCollectionsOpen(false)}
-                      className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                        isCurrent
-                          ? 'bg-[#F3F1EC] text-[#1F1E1C] ring-1 ring-inset ring-[#1F1E1C]/[0.07]'
-                          : 'text-[#1F1E1C] hover:bg-[#F3F1EC]/80'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-xs font-medium">
-                          <span className="font-mono text-[11px] text-[#686F76] tabular-nums">
-                            {item.index}
-                          </span>
-                          <span className="truncate">{item.label}</span>
-                        </div>
-                        <div className="mt-0.5 pl-6 text-[11px] text-[#686F76]">
-                          {item.count}
-                        </div>
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label="Gradient collections"
+              aria-hidden={!collectionsOpen}
+              inert={!collectionsOpen || undefined}
+              data-origin="top-center"
+              className="t-dropdown absolute left-1/2 -translate-x-1/2 mt-3 w-[300px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.10] shadow-[0_12px_32px_rgba(31,30,28,0.09)] p-1.5 z-50"
+            >
+              {COLLECTION_LINKS.map((item) => {
+                const isCurrent = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    role="menuitem"
+                    onClick={() => setCollectionsOpen(false)}
+                    className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                      isCurrent
+                        ? 'bg-[#F3F1EC] text-[#1F1E1C] ring-1 ring-inset ring-[#1F1E1C]/[0.07]'
+                        : 'text-[#1F1E1C] hover:bg-[#F3F1EC]/80'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-xs font-medium">
+                        <span className="font-mono text-[11px] text-[#686F76] tabular-nums">
+                          {item.index}
+                        </span>
+                        <span className="truncate">{item.label}</span>
                       </div>
-                      <span
-                        className="w-10 h-3.5 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/12 shrink-0"
-                        style={{ background: item.preview }}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  );
-                })}
-              </div>
-            )}
+                      <div className="mt-0.5 pl-6 text-[11px] text-[#686F76]">
+                        {item.count}
+                      </div>
+                    </div>
+                    <span
+                      className="w-10 h-3.5 rounded-[4px] ring-1 ring-inset ring-[#1F1E1C]/12 shrink-0"
+                      style={{ background: item.preview }}
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
+            </div>
           </div>
 
           <a href="#contrast" className={navLinkClass(activeSection === 'contrast')}>
