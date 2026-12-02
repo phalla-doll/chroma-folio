@@ -151,7 +151,7 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
           <TextSwap text={isSimulating ? activeOption.shortLabel : 'Vision'} />
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#686F76] transition-transform duration-150 ${
+          className={`w-3.5 h-3.5 text-[#686F76] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
             open ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -293,7 +293,7 @@ export const VisionSimulationBar: React.FC<VisionSimulationBarProps> = ({
       <div className="t-collapse-inner bg-[#FAF9F6]/95 backdrop-blur-md">
         <div
           data-open={isOpen ? 'true' : 'false'}
-          style={{ '--panel-translate-y': '-18px' } as React.CSSProperties}
+          style={{ '--panel-translate-y': 'calc(var(--distance-medium) * -1)' } as React.CSSProperties}
           className="t-panel-slide max-w-[1280px] mx-auto px-6 sm:px-8 py-2 flex items-center justify-between gap-3 sm:gap-6"
         >
           {/* Left: Active simulation description */}

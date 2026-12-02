@@ -360,7 +360,7 @@ export default function App() {
       <div
         aria-live="polite"
         data-open={toast ? 'true' : 'false'}
-        style={{ '--panel-translate-y': '16px' } as React.CSSProperties}
+        style={{ '--panel-translate-y': 'var(--distance-medium)' } as React.CSSProperties}
         className="t-panel-slide fixed bottom-6 right-6 z-50 !pointer-events-none"
       >
         {displayToast && (
@@ -378,8 +378,8 @@ export default function App() {
                   className="shrink-0"
                   style={
                     {
-                      '--check-y-amount': '8px',
-                      '--check-blur-from': '3px',
+                      '--check-y-amount': 'var(--distance-base)',
+                      '--check-blur-from': 'var(--blur-medium)',
                     } as React.CSSProperties
                   }
                 >

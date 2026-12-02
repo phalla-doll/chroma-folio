@@ -152,7 +152,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <span>Collections</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[#686F76] transition-transform duration-150 ${
+                className={`w-3.5 h-3.5 text-[#686F76] transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] ${
                   collectionsOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
