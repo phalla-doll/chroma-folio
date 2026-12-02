@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Info, Layers, X } from 'lucide-react';
+import { ArrowDownRight, Check, Copy, Info, Layers } from 'lucide-react';
 import { CopyFormat, getReadableInk } from '../data/palette';
 import {
   TEXTURED_GRADIENTS,
@@ -11,6 +11,7 @@ import {
   formatTexturedStopCopy,
   getTexturedStopValues,
 } from '../data/texturedGradients';
+import { PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 import { TextureOverlay } from './TextureOverlay';
 
 interface TexturedShowcaseProps {
@@ -20,10 +21,15 @@ interface TexturedShowcaseProps {
 
 type TexturedFilter = 'all' | TextureCategory;
 
-const ANGLE_OPTIONS: { angle: TexturedGradientAngle; label: string }[] = [
-  { angle: 180, label: '180°' },
-  { angle: 135, label: '135°' },
-  { angle: 90, label: '90°' },
+const ANGLE_OPTIONS: { id: TexturedGradientAngle; label: string }[] = [
+  { id: 180, label: '180°' },
+  { id: 135, label: '135°' },
+  { id: 90, label: '90°' },
+];
+
+const SURFACE_OPTIONS: { id: 'textured' | 'smooth'; label: string }[] = [
+  { id: 'textured', label: 'Textured' },
+  { id: 'smooth', label: 'Smooth' },
 ];
 
 const FILTER_OPTIONS: { id: TexturedFilter; label: string }[] = [
@@ -69,10 +75,16 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
   const activeVals = getTexturedStopValues(gradient, activeStop);
   const gradientCss = buildTexturedGradient(gradient, angle);
 
-  // Top-left sits over stop 0% across 180°, 135°, and 90°
+  // Corner ink accurately computed for 180°, 135°, and 90° linear angles
   const topLeftInk = getReadableInk(gradient.stops[0].hex);
-  // Bottom-right sits over stop 100% across 180°, 135°, and 90°
   const bottomRightInk = getReadableInk(gradient.stops[4].hex);
+  const bottomLeftHex =
+    angle === 90
+      ? gradient.stops[0].hex
+      : angle === 180
+        ? gradient.stops[4].hex
+        : gradient.stops[2].hex;
+  const bottomLeftInk = getReadableInk(bottomLeftHex);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -142,7 +154,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
       className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
-          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
+          : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
       }`}
     >
       {/* Textured Gradient Plate */}
@@ -156,7 +168,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
           <div style={{ color: topLeftInk }} className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-80">
               <span className="font-mono tabular-nums">{gradient.index}/20</span>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true">·</span>
               <span>{gradient.categoryLabel}</span>
             </div>
             <h3 className="mt-2 font-serif text-3xl font-normal tracking-tight leading-none">
@@ -174,7 +186,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
                 'gradient'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/78 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/12 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/80"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/80 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/14 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/85"
           >
             {recentCopiedKey === 'gradient' ? (
               <>
@@ -184,15 +196,18 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Copy Gradient</span>
+                <span>Copy CSS</span>
               </>
             )}
           </button>
         </div>
 
         <div className="relative z-10 mt-9 flex items-end justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF9F6]/88 backdrop-blur-sm text-[#1F1E1C] font-mono text-[11px] ring-1 ring-inset ring-[#1F1E1C]/10 whitespace-nowrap">
-            <Layers className="w-3 h-3 text-[#54524E]" aria-hidden="true" />
+          <span
+            style={{ color: bottomLeftInk }}
+            className="inline-flex items-center gap-1.5 font-mono text-xs opacity-85 whitespace-nowrap"
+          >
+            <Layers className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
             <span>{gradient.effectLabel}</span>
           </span>
           <span
@@ -247,7 +262,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
               >
                 <span
                   style={{ backgroundColor: stop.hex }}
-                  className={`relative w-full h-11 rounded-[7px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
+                  className={`relative w-full h-11 rounded-[5px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
                     isSelected
                       ? isDarkStop
                         ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
@@ -319,7 +334,7 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
 
         {activeStop.note && (
           <p className="mt-3 flex items-start gap-1.5 text-[11px] text-[#686F76] leading-snug">
-            <Info className="w-3.5 h-3.5 text-[#888681] shrink-0 mt-px" aria-hidden="true" />
+            <Info className="w-3.5 h-3.5 text-[#686F76] shrink-0 mt-px" aria-hidden="true" />
             <span>{activeStop.note}</span>
           </p>
         )}
@@ -339,32 +354,10 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
           <span className="text-[#686F76]">oklch({activeVals.oklch})</span>
         </div>
 
-        <div
-          className="flex items-center gap-1.5"
-          title={
-            activeVals.meetsAAOnPaper
-              ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-              : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-          }
-        >
-          <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] font-mono text-[10px] leading-none tabular-nums ${
-              activeVals.meetsAAOnPaper
-                ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
-                : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
-            }`}
-          >
-            {activeVals.meetsAAOnPaper ? (
-              <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
-            ) : (
-              <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
-            )}
-            <span>AA</span>
-          </span>
-          <span className="text-[#686F76] text-[11px] font-mono tabular-nums">
-            on Paper ({activeVals.ratioOnPaper.toFixed(1)})
-          </span>
-        </div>
+        <PaperContrastReadout
+          meetsAA={activeVals.meetsAAOnPaper}
+          ratio={activeVals.ratioOnPaper}
+        />
       </div>
     </article>
   );
@@ -412,7 +405,7 @@ export const TexturedShowcase: React.FC<TexturedShowcaseProps> = ({
   return (
     <section
       id="textured"
-      className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
+      className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
     >
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col gap-6 mb-8 sm:mb-10">
@@ -435,85 +428,37 @@ export const TexturedShowcase: React.FC<TexturedShowcaseProps> = ({
               {/* Texture Surface Toggle */}
               <div className="inline-flex items-center gap-2.5">
                 <span className="text-xs text-[#686F76] hidden sm:inline">Surface</span>
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-                  role="group"
-                  aria-label="Toggle texture overlay"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setShowTexture(true)}
-                    className={`px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                      showTexture
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                        : 'text-[#54524E] hover:text-[#1F1E1C]'
-                    }`}
-                  >
-                    Textured
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowTexture(false)}
-                    className={`px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                      !showTexture
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                        : 'text-[#54524E] hover:text-[#1F1E1C]'
-                    }`}
-                  >
-                    Smooth
-                  </button>
-                </div>
+                <SegmentedControl
+                  options={SURFACE_OPTIONS}
+                  value={showTexture ? 'textured' : 'smooth'}
+                  onChange={(val) => setShowTexture(val === 'textured')}
+                  ariaLabel="Toggle texture overlay"
+                />
               </div>
 
               {/* Gradient Angle Selector */}
               <div className="inline-flex items-center gap-2.5">
                 <span className="text-xs text-[#686F76] hidden sm:inline">Angle</span>
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-                  role="group"
-                  aria-label="Textured gradient angle"
-                >
-                  {ANGLE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.angle}
-                      type="button"
-                      onClick={() => setAngle(opt.angle)}
-                      className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                        angle === opt.angle
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                          : 'text-[#54524E] hover:text-[#1F1E1C]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  options={ANGLE_OPTIONS}
+                  value={angle}
+                  onChange={setAngle}
+                  ariaLabel="Textured gradient angle"
+                  mono
+                />
               </div>
             </div>
           </div>
 
           {/* Texture Family Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-              role="group"
-              aria-label="Filter textured gradients by effect category"
-            >
-              {FILTER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilter(opt.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                    filter === opt.id
-                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                      : 'text-[#54524E] hover:text-[#1F1E1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              options={FILTER_OPTIONS}
+              value={filter}
+              onChange={setFilter}
+              ariaLabel="Filter textured gradients by effect category"
+              wrap
+            />
 
             <span className="text-xs text-[#686F76] font-mono tabular-nums">
               Showing {visibleGradients.length} of {TEXTURED_GRADIENTS.length} plates
@@ -524,13 +469,14 @@ export const TexturedShowcase: React.FC<TexturedShowcaseProps> = ({
         {/* 20-Plate Specimen Index Mosaic */}
         <div className="mb-10 sm:mb-12">
           <div
-            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
+            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.09] shadow-[0_4px_16px_rgba(31,30,28,0.03)]"
             role="list"
             aria-label="Index of all 20 textured gradients"
           >
             {TEXTURED_GRADIENTS.map((gradient) => {
               const topInk = getReadableInk(gradient.stops[0].hex);
               const bottomInk = getReadableInk(gradient.stops[4].hex);
+              const isLightTop = topInk === '#1F1E1C';
 
               return (
                 <button
@@ -539,7 +485,11 @@ export const TexturedShowcase: React.FC<TexturedShowcaseProps> = ({
                   role="listitem"
                   onClick={() => handleJumpToGradient(gradient.id)}
                   style={{ background: buildTexturedGradient(gradient, 180) }}
-                  className="group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left overflow-hidden cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F3F1EC]"
+                  className={`group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left overflow-hidden cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+                    isLightTop
+                      ? 'focus-visible:ring-[#1F1E1C]/75'
+                      : 'focus-visible:ring-[#F3F1EC]/85'
+                  }`}
                   title={`Jump to ${gradient.index}. ${gradient.name} (${gradient.effectLabel})`}
                 >
                   {showTexture && <TextureOverlay effect={gradient.effect} compact />}
@@ -549,13 +499,17 @@ export const TexturedShowcase: React.FC<TexturedShowcaseProps> = ({
                     className="relative z-10 flex items-center justify-between gap-1 font-mono text-[10px] font-medium opacity-85 tabular-nums"
                   >
                     <span>{gradient.index}</span>
+                    <ArrowDownRight
+                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-150"
+                      aria-hidden="true"
+                    />
                   </div>
 
                   <div style={{ color: bottomInk }} className="relative z-10 min-w-0">
                     <div className="text-[11px] font-medium leading-tight truncate opacity-95 group-hover:underline underline-offset-2">
                       {gradient.name}
                     </div>
-                    <div className="font-mono text-[9.5px] leading-tight truncate opacity-75 mt-0.5">
+                    <div className="font-mono text-[10px] leading-tight truncate opacity-80 mt-0.5">
                       {gradient.effectLabel}
                     </div>
                   </div>

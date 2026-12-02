@@ -8,6 +8,7 @@ import {
 } from './components/ColorVisionControls';
 import { CompactMatrix } from './components/CompactMatrix';
 import { ContrastLab, PairingSelection } from './components/ContrastLab';
+import { SegmentedControl } from './components/DesignSystemUI';
 import { ExportStudio } from './components/ExportStudio';
 import { GemstoneShowcase } from './components/GemstoneShowcase';
 import { Header } from './components/Header';
@@ -173,104 +174,74 @@ export default function App() {
         />
 
         {/* Swatches Gallery Section */}
-        <section id="swatches" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="swatches" className="scroll-mt-24 py-16 sm:py-24">
           <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
             {/* Section Heading & Workspace Controls */}
-            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10 sm:mb-12">
-              <div>
-                <p className="text-xs font-medium text-[#686F76]">01 · Chromatic Scales</p>
-                <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C]">
-                  Color Specimens
-                </h2>
+            <div className="flex flex-col gap-6 mb-10 sm:mb-12">
+              <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+                <div>
+                  <p className="text-xs font-medium text-[#686F76]">01 · Chromatic Scales</p>
+                  <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
+                    Color Specimens
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-[#54524E] max-w-xl leading-relaxed">
+                    Ten foundational 50–900 ramps spanning four archival neutrals and six semantic
+                    scales—select any step to inspect values or copy directly.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  {/* Copy Format Selector */}
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
+                    <SegmentedControl
+                      options={COPY_FORMATS}
+                      value={copyFormat}
+                      onChange={setCopyFormat}
+                      ariaLabel="Copy format"
+                      mono
+                    />
+                  </div>
+
+                  {/* View Mode Toggle */}
+                  <SegmentedControl
+                    options={[
+                      {
+                        id: 'cards',
+                        label: 'Cards',
+                        icon: <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />,
+                        ariaLabel: 'Specimen cards view',
+                      },
+                      {
+                        id: 'matrix',
+                        label: 'Matrix',
+                        icon: <Grid2x2 className="w-3.5 h-3.5" aria-hidden="true" />,
+                        ariaLabel: 'Compact matrix view',
+                      },
+                    ]}
+                    value={viewMode}
+                    onChange={setViewMode}
+                    ariaLabel="Gallery view mode"
+                  />
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                {/* Role Filter Tabs */}
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
-                  role="group"
-                  aria-label="Filter color group"
-                >
-                  {(
-                    [
-                      { id: 'all', label: 'All (10)' },
-                      { id: 'neutral', label: 'Neutrals (4)' },
-                      { id: 'semantic', label: 'Semantic (6)' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setFilter(opt.id)}
-                      className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                        filter === opt.id
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
-                          : 'text-[#54524E] hover:text-[#1F1E1C]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+              {/* Role Filter Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <SegmentedControl
+                  options={[
+                    { id: 'all', label: 'All (10)' },
+                    { id: 'neutral', label: 'Neutrals (4)' },
+                    { id: 'semantic', label: 'Semantic (6)' },
+                  ]}
+                  value={filter}
+                  onChange={setFilter}
+                  ariaLabel="Filter color group"
+                />
 
-                {/* Copy Format Selector */}
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
-                  <div
-                    className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
-                    role="group"
-                    aria-label="Copy format"
-                  >
-                    {COPY_FORMATS.map((fmt) => (
-                      <button
-                        key={fmt.id}
-                        type="button"
-                        onClick={() => setCopyFormat(fmt.id)}
-                        className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                          copyFormat === fmt.id
-                            ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
-                            : 'text-[#54524E] hover:text-[#1F1E1C]'
-                        }`}
-                      >
-                        {fmt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* View Mode Toggle */}
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
-                  role="group"
-                  aria-label="Gallery view mode"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                      viewMode === 'cards'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
-                        : 'text-[#54524E] hover:text-[#1F1E1C]'
-                    }`}
-                    aria-label="Specimen cards view"
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span>Cards</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('matrix')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                      viewMode === 'matrix'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
-                        : 'text-[#54524E] hover:text-[#1F1E1C]'
-                    }`}
-                    aria-label="Compact matrix view"
-                  >
-                    <Grid2x2 className="w-3.5 h-3.5" />
-                    <span>Matrix</span>
-                  </button>
-                </div>
+                <span className="text-xs text-[#686F76] font-mono tabular-nums">
+                  Showing {visibleFamilies.length} of {PALETTE.length} scales
+                </span>
               </div>
             </div>
 
@@ -321,7 +292,7 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#1F1E1C]/[0.07] py-12">
+      <footer className="border-t border-[#1F1E1C]/[0.08] py-12">
         <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#686F76]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-serif text-sm text-[#1F1E1C]">Chroma Folio</span>
@@ -343,7 +314,7 @@ export default function App() {
 
           <a
             href="#top"
-            className="text-[#54524E] hover:text-[#1F1E1C] transition-colors whitespace-nowrap"
+            className="text-[#54524E] hover:text-[#1F1E1C] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 rounded-sm"
           >
             Back to top ↑
           </a>

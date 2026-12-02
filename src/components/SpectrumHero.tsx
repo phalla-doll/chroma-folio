@@ -59,7 +59,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   };
 
   return (
-    <section id="top" className="pt-12 pb-14 sm:pt-16 sm:pb-20 border-b border-[#1F1E1C]/[0.07]">
+    <section id="top" className="pt-12 pb-14 sm:pt-16 sm:pb-20 border-b border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
@@ -224,7 +224,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
               Hover to preview each chromatic scale · Select any plate to jump to its 50–900
               specimen.
             </span>
-            <span className="font-mono tabular-nums text-[#888681]">
+            <span className="font-mono tabular-nums text-[#686F76]">
               50 → 900 · 10 steps per scale
             </span>
           </div>

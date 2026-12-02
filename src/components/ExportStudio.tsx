@@ -36,8 +36,19 @@ import {
   TEXTURED_GRADIENTS,
   generateTexturedExportCode,
 } from '../data/texturedGradients';
+import { SegmentedControl, SegmentedOption } from './DesignSystemUI';
 
 type ExportScope = 'all' | 'roles' | 'metallics' | 'skies' | 'textured' | 'blends' | 'gemstones';
+
+const SCOPE_OPTIONS: readonly SegmentedOption<ExportScope>[] = [
+  { id: 'all', label: 'All 100 Shades' },
+  { id: 'roles', label: '10 Core Roles' },
+  { id: 'metallics', label: 'Metallics (20)' },
+  { id: 'skies', label: 'Skies (10)' },
+  { id: 'textured', label: 'Textured (20)' },
+  { id: 'blends', label: 'Blends (11)' },
+  { id: 'gemstones', label: 'Gemstones (10)' },
+];
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -597,7 +608,7 @@ function renderJsonLine(line: string): React.ReactNode {
         <>
           <span>{indent}</span>
           <span className={isMetaKey ? 'text-[#A5B8FF]' : 'text-[#B5D0FF]'}>{rawKey}</span>
-          <span className="text-[#888681]">{colon}</span>
+          <span className="text-[#9B9994]">{colon}</span>
           {isHex ? (
             <span className="inline-flex items-center gap-1.5 align-baseline">
               <span
@@ -621,7 +632,7 @@ function renderJsonLine(line: string): React.ReactNode {
           ) : (
             <span className="text-[#FEC9BD]">{fullStr}</span>
           )}
-          {comma && <span className="text-[#888681]">{comma}</span>}
+          {comma && <span className="text-[#9B9994]">{comma}</span>}
         </>
       );
     }
@@ -633,9 +644,9 @@ function renderJsonLine(line: string): React.ReactNode {
         <>
           <span>{indent}</span>
           <span className={isMetaKey ? 'text-[#A5B8FF]' : 'text-[#B5D0FF]'}>{rawKey}</span>
-          <span className="text-[#888681]">{colon}</span>
+          <span className="text-[#9B9994]">{colon}</span>
           <span className="text-[#FCD099]">{numMatch[1]}</span>
-          {numMatch[2] && <span className="text-[#888681]">{numMatch[2]}</span>}
+          {numMatch[2] && <span className="text-[#9B9994]">{numMatch[2]}</span>}
         </>
       );
     }
@@ -644,8 +655,8 @@ function renderJsonLine(line: string): React.ReactNode {
       <>
         <span>{indent}</span>
         <span className={isMetaKey ? 'text-[#A5B8FF]' : 'text-[#B5D0FF]'}>{rawKey}</span>
-        <span className="text-[#888681]">{colon}</span>
-        <span className="text-[#888681]">{rest}</span>
+        <span className="text-[#9B9994]">{colon}</span>
+        <span className="text-[#9B9994]">{rest}</span>
       </>
     );
   }
@@ -657,13 +668,13 @@ function renderJsonLine(line: string): React.ReactNode {
       <>
         <span>{arrStrMatch[1]}</span>
         <span className="text-[#FEC9BD]">{arrStrMatch[2]}</span>
-        {arrStrMatch[3] && <span className="text-[#888681]">{arrStrMatch[3]}</span>}
+        {arrStrMatch[3] && <span className="text-[#9B9994]">{arrStrMatch[3]}</span>}
       </>
     );
   }
 
   // Braces / brackets
-  return <span className="text-[#888681]">{line}</span>;
+  return <span className="text-[#9B9994]">{line}</span>;
 }
 
 function renderCodeLine(line: string, isJson: boolean): React.ReactNode {
@@ -673,7 +684,7 @@ function renderCodeLine(line: string, isJson: boolean): React.ReactNode {
 
   const trimmed = line.trimStart();
   if (trimmed.startsWith('/*') || trimmed.startsWith('//')) {
-    return <span className="text-[#888681]">{line}</span>;
+    return <span className="text-[#9B9994]">{line}</span>;
   }
 
   const parts = line.split(HEX_PATTERN);
@@ -876,9 +887,10 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
   };
 
   return (
-    <section id="export" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
+    <section id="export" className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+        {/* Row 1: Editorial Heading + Primary JSON Theme Download */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6 sm:mb-7">
           <div>
             <p className="text-xs font-medium text-[#686F76]">09 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
@@ -890,142 +902,123 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Dedicated JSON Theme File Download Button + Format Menu */}
-            <div ref={menuContainerRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setThemeMenuOpen((prev) => !prev)}
-                aria-haspopup="menu"
-                aria-expanded={themeMenuOpen}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
+          {/* Dedicated JSON Theme File Download Button + Format Menu */}
+          <div ref={menuContainerRef} className="relative self-start md:self-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => setThemeMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={themeMenuOpen}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
+            >
+              {downloadedPreset ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#AEC5AB]" aria-hidden="true" />
+                  <span>Downloaded {downloadedPreset}</span>
+                </>
+              ) : (
+                <>
+                  <FileJson className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Download JSON Theme</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 opacity-80 transition-transform duration-150 ${
+                      themeMenuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+            </button>
+
+            {themeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Choose JSON theme format"
+                className="absolute left-0 md:left-auto md:right-0 mt-2 w-[min(320px,calc(100vw-3rem))] sm:w-80 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.12] shadow-lg py-1.5 z-30"
               >
-                {downloadedPreset ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#AEC5AB]" aria-hidden="true" />
-                    <span>Downloaded {downloadedPreset}</span>
-                  </>
-                ) : (
-                  <>
-                    <FileJson className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Download JSON Theme</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 opacity-80 transition-transform duration-150 ${
-                        themeMenuOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
-              </button>
-
-              {themeMenuOpen && (
-                <div
-                  role="menu"
-                  aria-label="Choose JSON theme format"
-                  className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-[min(320px,calc(100vw-3rem))] sm:w-80 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.12] shadow-lg py-1.5 z-30"
-                >
-                  <div className="px-4 py-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#1F1E1C]">
-                        Figma Tokens (W3C DTCG)
-                      </span>
-                      <span className="font-mono text-[10px] text-[#686F76]">.json</span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
-                      All 100 shades &amp; semantic aliases using{' '}
-                      <span className="font-mono">$value</span> /{' '}
-                      <span className="font-mono">$type</span>.
-                    </p>
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handlePreviewJsonPreset('figma')}
-                        className="flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#1F1E1C] bg-[#F3F1EC] hover:bg-[#EFEBE2] border border-[#1F1E1C]/[0.10] transition-colors cursor-pointer"
-                      >
-                        Preview Structure
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleDownloadJsonTheme('figma')}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors cursor-pointer"
-                      >
-                        <Download className="w-3 h-3" aria-hidden="true" />
-                        <span>Download</span>
-                      </button>
-                    </div>
+                <div className="px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#1F1E1C]">
+                      Figma Tokens (W3C DTCG)
+                    </span>
+                    <span className="font-mono text-[10px] text-[#686F76]">.json</span>
                   </div>
-
-                  <div className="my-1 border-t border-[#1F1E1C]/[0.07]" aria-hidden="true" />
-
-                  <div className="px-4 py-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#1F1E1C]">
-                        Tailwind JSON Config
-                      </span>
-                      <span className="font-mono text-[10px] text-[#686F76]">.json</span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
-                      Ready for <span className="font-mono">theme.extend.colors</span> with{' '}
-                      <span className="font-mono">DEFAULT</span> anchors.
-                    </p>
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handlePreviewJsonPreset('tailwind-json')}
-                        className="flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#1F1E1C] bg-[#F3F1EC] hover:bg-[#EFEBE2] border border-[#1F1E1C]/[0.10] transition-colors cursor-pointer"
-                      >
-                        Preview Structure
-                      </button>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleDownloadJsonTheme('tailwind-json')}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors cursor-pointer"
-                      >
-                        <Download className="w-3 h-3" aria-hidden="true" />
-                        <span>Download</span>
-                      </button>
-                    </div>
+                  <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
+                    All 100 shades &amp; semantic aliases using{' '}
+                    <span className="font-mono">$value</span> /{' '}
+                    <span className="font-mono">$type</span>.
+                  </p>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handlePreviewJsonPreset('figma')}
+                      className="flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#1F1E1C] bg-[#F3F1EC] hover:bg-[#EFEBE2] border border-[#1F1E1C]/[0.10] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45"
+                    >
+                      Preview Structure
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleDownloadJsonTheme('figma')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      <span>Download</span>
+                    </button>
                   </div>
                 </div>
-              )}
-            </div>
 
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-              role="group"
-              aria-label="Export scope"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All 100 Shades' },
-                  { id: 'roles', label: '10 Core Roles' },
-                  { id: 'metallics', label: 'Metallics (20)' },
-                  { id: 'skies', label: 'Skies (10)' },
-                  { id: 'textured', label: 'Textured (20)' },
-                  { id: 'blends', label: 'Blends (11)' },
-                  { id: 'gemstones', label: 'Gemstones (10)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setScope(opt.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                    scope === opt.id
-                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                      : 'text-[#54524E] hover:text-[#1F1E1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+                <div className="my-1 border-t border-[#1F1E1C]/[0.07]" aria-hidden="true" />
+
+                <div className="px-4 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#1F1E1C]">
+                      Tailwind JSON Config
+                    </span>
+                    <span className="font-mono text-[10px] text-[#686F76]">.json</span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#686F76] leading-snug">
+                    Ready for <span className="font-mono">theme.extend.colors</span> with{' '}
+                    <span className="font-mono">DEFAULT</span> anchors.
+                  </p>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handlePreviewJsonPreset('tailwind-json')}
+                      className="flex-1 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-[#1F1E1C] bg-[#F3F1EC] hover:bg-[#EFEBE2] border border-[#1F1E1C]/[0.10] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45"
+                    >
+                      Preview Structure
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleDownloadJsonTheme('tailwind-json')}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-[#1F1E1C] hover:bg-[#3A4FD1] text-[#F3F1EC] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45"
+                    >
+                      <Download className="w-3 h-3" aria-hidden="true" />
+                      <span>Download</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* Row 2: Export Scope Filter Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-10">
+          <SegmentedControl
+            options={SCOPE_OPTIONS}
+            value={scope}
+            onChange={setScope}
+            ariaLabel="Export scope"
+            wrap
+          />
+          <span className="text-xs font-mono text-[#686F76] tabular-nums">
+            {lines.length} lines · {byteSize}
+          </span>
         </div>
 
         {/* Visual Code Preview Window */}
@@ -1040,12 +1033,12 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
               )}
               <span className="font-mono text-xs text-[#F3F1EC] truncate">{filename}</span>
               <span className="hidden sm:inline-block h-3 w-px bg-white/10" aria-hidden="true" />
-              <span className="hidden sm:inline text-[11px] text-[#888681] truncate">
+              <span className="hidden sm:inline text-[11px] text-[#A3A19F] truncate">
                 {activeMeta.schemaNote}
               </span>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-[11px] text-[#888681] tabular-nums shrink-0">
+            <div className="flex items-center gap-3 font-mono text-[11px] text-[#A3A19F] tabular-nums shrink-0">
               <span>{lines.length} lines</span>
               <span aria-hidden="true">·</span>
               <span>{byteSize}</span>
@@ -1084,7 +1077,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   {tab.isJson && (
                     <span
                       className={`font-mono text-[10px] ${
-                        format === tab.id ? 'text-[#B5D0FF]' : 'text-[#6D6C69]'
+                        format === tab.id ? 'text-[#B5D0FF]' : 'text-[#9B9994]'
                       }`}
                     >
                       .json
@@ -1131,10 +1124,10 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                 className="lg:w-64 xl:w-72 shrink-0 bg-[#1A1917] border-b lg:border-b-0 lg:border-r border-white/[0.07] p-4 max-h-48 lg:max-h-[480px] overflow-y-auto"
               >
                 <div className="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-white/[0.06]">
-                  <span className="text-[11px] font-medium text-[#A3A19F]">
+                  <span className="text-[11px] font-medium text-[#C8C6C2]">
                     JSON Structure
                   </span>
-                  <span className="font-mono text-[10px] text-[#6D6C69] tabular-nums">
+                  <span className="font-mono text-[10px] text-[#9B9994] tabular-nums">
                     Jump to key
                   </span>
                 </div>
@@ -1165,7 +1158,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                           ) : (
                             <ChevronRight
                               className={`w-3 h-3 shrink-0 ${
-                                isActive ? 'text-[#A5B8FF]' : 'text-[#6D6C69]'
+                                isActive ? 'text-[#A5B8FF]' : 'text-[#9B9994]'
                               }`}
                               aria-hidden="true"
                             />
@@ -1174,7 +1167,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                         </span>
 
                         {node.meta && (
-                          <span className="font-mono text-[10px] text-[#6D6C69] shrink-0 tabular-nums">
+                          <span className="font-mono text-[10px] text-[#9B9994] shrink-0 tabular-nums">
                             {node.meta}
                           </span>
                         )}
@@ -1206,7 +1199,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                       >
                         <span
                           className={`select-none w-8 text-right shrink-0 ${
-                            isJumpTarget ? 'text-[#A5B8FF]' : 'text-[#6D6C69]'
+                            isJumpTarget ? 'text-[#A5B8FF]' : 'text-[#8E8C88]'
                           }`}
                           aria-hidden="true"
                         >
@@ -1224,7 +1217,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           </div>
 
           {/* Window Footer Summary Bar */}
-          <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#888681]">
+          <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#A3A19F]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
                 {scope === 'gemstones'

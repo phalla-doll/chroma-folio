@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
-import { PALETTE } from '../data/palette';
+import { PALETTE, getContrastRatio } from '../data/palette';
+import { SegmentedControl, SegmentedOption } from './DesignSystemUI';
 
 type SurfaceTheme = 'paper' | 'stone' | 'graphite';
+
+const SURFACE_OPTIONS: readonly SegmentedOption<SurfaceTheme>[] = [
+  { id: 'paper', label: 'Paper Light' },
+  { id: 'stone', label: 'Stone Warm' },
+  { id: 'graphite', label: 'Graphite Dark' },
+];
 
 export const LivePreview: React.FC = () => {
   const [surface, setSurface] = useState<SurfaceTheme>('paper');
@@ -80,15 +87,42 @@ export const LivePreview: React.FC = () => {
     },
   ];
 
+  const primaryHex = isDark ? '#5878FA' : '#3A4FD1';
+  const successHex = isDark ? '#AEC5AB' : '#445941';
+
   const metrics = [
-    { label: 'Canvas Contrast', value: '16.3:1', role: 'Graphite on Paper', swatch: '#1F1E1C' },
-    { label: 'Primary Action', value: '6.5:1', role: 'Indigo 600', swatch: '#3A4FD1' },
-    { label: 'Accent Highlight', value: '5.5:1', role: 'Coral 500', swatch: '#E26648' },
-    { label: 'Success Signal', value: '4.8:1', role: 'Sage 500', swatch: '#6E8A6A' },
+    {
+      label: 'Canvas Contrast',
+      value: `${getContrastRatio(theme.canvas, theme.ink).toFixed(1)}:1`,
+      role: isDark
+        ? 'Paper 50 on Graphite'
+        : surface === 'stone'
+          ? 'Graphite 800 on Stone'
+          : 'Graphite 900 on Paper',
+      swatch: theme.ink,
+    },
+    {
+      label: 'Primary Action',
+      value: `${getContrastRatio(theme.canvas, primaryHex).toFixed(1)}:1`,
+      role: isDark ? 'Indigo 500 on Canvas' : 'Indigo 600 on Canvas',
+      swatch: primaryHex,
+    },
+    {
+      label: 'Accent Highlight',
+      value: `${getContrastRatio('#E26648', '#1F1E1C').toFixed(1)}:1`,
+      role: 'Graphite on Coral 500',
+      swatch: '#E26648',
+    },
+    {
+      label: 'Success Signal',
+      value: `${getContrastRatio(theme.canvas, successHex).toFixed(1)}:1`,
+      role: isDark ? 'Sage 300 on Canvas' : 'Sage 700 on Canvas',
+      swatch: successHex,
+    },
   ];
 
   return (
-    <section id="preview" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
+    <section id="preview" className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
@@ -102,32 +136,13 @@ export const LivePreview: React.FC = () => {
             </p>
           </div>
 
-          <div
-            className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06] self-start md:self-auto"
-            role="group"
-            aria-label="Preview surface theme"
-          >
-            {(
-              [
-                { id: 'paper', label: 'Paper Light' },
-                { id: 'stone', label: 'Stone Warm' },
-                { id: 'graphite', label: 'Graphite Dark' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setSurface(opt.id)}
-                className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                  surface === opt.id
-                    ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                    : 'text-[#54524E] hover:text-[#1F1E1C]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={SURFACE_OPTIONS}
+            value={surface}
+            onChange={setSurface}
+            ariaLabel="Preview surface theme"
+            className="self-start md:self-auto"
+          />
         </div>
 
         {/* Simulated Application Canvas */}
@@ -162,6 +177,7 @@ export const LivePreview: React.FC = () => {
               <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
+                  aria-pressed={selectedAction === 'primary'}
                   onClick={() => setSelectedAction('primary')}
                   style={{
                     backgroundColor: isDark ? '#5878FA' : '#3A4FD1',
@@ -179,6 +195,7 @@ export const LivePreview: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={selectedAction === 'accent'}
                   onClick={() => setSelectedAction('accent')}
                   style={{
                     backgroundColor: '#E26648',
@@ -196,6 +213,7 @@ export const LivePreview: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={selectedAction === 'danger'}
                   onClick={() => setSelectedAction('danger')}
                   style={{
                     backgroundColor: 'transparent',
@@ -219,20 +237,22 @@ export const LivePreview: React.FC = () => {
                   ? `${isDark ? '--indigo-500 (#5878FA)' : '--indigo-600 (#3A4FD1)'} for primary submit & navigation emphasis`
                   : selectedAction === 'accent'
                     ? '--coral-500 (#E26648) paired with dark Graphite ink for high legibility'
-                    : '--crimson-600 (#C23B38) for destructive confirmation controls'}
+                    : `${isDark ? '--crimson-400 (#F17771)' : '--crimson-600 (#C23B38)'} for destructive confirmation controls`}
               </p>
             </div>
 
-            {/* Right 2x2 Key Token Metrics */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4 sm:gap-5">
-              {metrics.map((m) => (
+            {/* Right 2x2 Hairline-Divided Key Token Metrics */}
+            <div
+              className="lg:col-span-5 grid grid-cols-2 border-t lg:border-t-0 lg:border-l pt-6 lg:pt-0 lg:pl-8"
+              style={{ borderColor: theme.border }}
+            >
+              {metrics.map((m, idx) => (
                 <div
                   key={m.label}
-                  style={{
-                    backgroundColor: theme.card,
-                    borderColor: theme.border,
-                  }}
-                  className="p-5 rounded-lg border"
+                  style={{ borderColor: theme.border }}
+                  className={`py-4 ${
+                    idx % 2 === 0 ? 'pr-5 border-r' : 'pl-5'
+                  } ${idx < 2 ? 'border-b pt-1' : 'pb-1'}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs truncate" style={{ color: theme.muted }}>
@@ -247,10 +267,10 @@ export const LivePreview: React.FC = () => {
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="mt-2.5 font-mono text-2xl font-medium tabular-nums">
+                  <div className="mt-2 font-mono text-2xl font-medium tabular-nums">
                     {m.value}
                   </div>
-                  <div className="mt-1.5 text-[11px]" style={{ color: theme.muted }}>
+                  <div className="mt-1 text-[11px] truncate" style={{ color: theme.muted }}>
                     {m.role}
                   </div>
                 </div>

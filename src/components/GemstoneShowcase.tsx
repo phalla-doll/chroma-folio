@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { ArrowDownRight, Check, Copy } from 'lucide-react';
 import {
   GEMSTONE_GRADIENTS,
   GemstoneAngle,
@@ -13,6 +13,7 @@ import {
   getGemstoneStopValues,
 } from '../data/gemstones';
 import { CopyFormat, getReadableInk } from '../data/palette';
+import { PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 
 interface GemstoneShowcaseProps {
   copyFormat: CopyFormat;
@@ -21,10 +22,15 @@ interface GemstoneShowcaseProps {
 
 type GemstoneFilter = 'all' | GemstoneGroup;
 
-const ANGLE_OPTIONS: { angle: GemstoneAngle; label: string }[] = [
-  { angle: 135, label: '135°' },
-  { angle: 90, label: '90°' },
-  { angle: 180, label: '180°' },
+const RAMP_MODE_OPTIONS: { id: GemstoneRampMode; label: string }[] = [
+  { id: 'full', label: '5-Stop Full' },
+  { id: 'tailwind', label: 'from / via / to' },
+];
+
+const ANGLE_OPTIONS: { id: GemstoneAngle; label: string }[] = [
+  { id: 135, label: '135°' },
+  { id: 90, label: '90°' },
+  { id: 180, label: '180°' },
 ];
 
 const FILTER_OPTIONS: { id: GemstoneFilter; label: string }[] = [
@@ -69,9 +75,16 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
   const gradientCss = buildGemstoneGradient(gem, angle, rampMode);
   const tailwindClass = buildGemstoneTailwindClass(gem, angle);
 
-  // Stop 0 sits top-left and Stop 100 sits bottom-right across 135°, 90°, and 180°
+  // Corner ink accurately computed for 135°, 90°, and 180° linear angles
   const topLeftInk = getReadableInk(gem.stops[0].hex);
   const bottomRightInk = getReadableInk(gem.stops[4].hex);
+  const bottomLeftHex =
+    angle === 90
+      ? gem.stops[0].hex
+      : angle === 180
+        ? gem.stops[4].hex
+        : gem.stops[2].hex;
+  const bottomLeftInk = getReadableInk(bottomLeftHex);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -141,7 +154,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
       className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
-          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
+          : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
       }`}
     >
       {/* Gemstone Gradient Plate */}
@@ -153,7 +166,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
           <div style={{ color: topLeftInk }} className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-80">
               <span className="font-mono tabular-nums">{gem.index}/10</span>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true">·</span>
               <span>{gem.groupLabel}</span>
             </div>
             <h3 className="mt-2 font-serif text-3xl font-normal tracking-tight leading-none">
@@ -171,7 +184,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
                 'gradient'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/78 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/12 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/80"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/80 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/14 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/85"
           >
             {recentCopiedKey === 'gradient' ? (
               <>
@@ -188,8 +201,11 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
         </div>
 
         <div className="mt-9 flex items-end justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF9F6]/88 backdrop-blur-sm text-[#1F1E1C] font-mono text-[11px] ring-1 ring-inset ring-[#1F1E1C]/10 whitespace-nowrap tabular-nums">
-            <span>{rampMode === 'full' ? '5-Stop Full' : 'from · via · to'}</span>
+          <span
+            style={{ color: bottomLeftInk }}
+            className="font-mono text-xs opacity-85 whitespace-nowrap tabular-nums"
+          >
+            {rampMode === 'full' ? '5-Stop Full' : 'from · via · to'}
           </span>
           <span
             style={{ color: bottomRightInk }}
@@ -243,7 +259,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
               >
                 <span
                   style={{ backgroundColor: stop.hex }}
-                  className={`relative w-full h-11 rounded-[7px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
+                  className={`relative w-full h-11 rounded-[5px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
                     isSelected
                       ? isDarkStop
                         ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
@@ -313,7 +329,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
                 style={{ backgroundColor: gem.shorthand.from }}
                 aria-hidden="true"
               />
-              <span className="text-[#888681]">from</span>
+              <span className="text-[#686F76]">from</span>
               <span className="text-[#1F1E1C]">{gem.shorthand.from}</span>
             </span>
             <span aria-hidden="true" className="text-[#BFBDB9]">
@@ -325,7 +341,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
                 style={{ backgroundColor: gem.shorthand.via }}
                 aria-hidden="true"
               />
-              <span className="text-[#888681]">via</span>
+              <span className="text-[#686F76]">via</span>
               <span className="text-[#1F1E1C]">{gem.shorthand.via}</span>
             </span>
             <span aria-hidden="true" className="text-[#BFBDB9]">
@@ -337,7 +353,7 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
                 style={{ backgroundColor: gem.shorthand.to }}
                 aria-hidden="true"
               />
-              <span className="text-[#888681]">to</span>
+              <span className="text-[#686F76]">to</span>
               <span className="text-[#1F1E1C]">{gem.shorthand.to}</span>
             </span>
           </div>
@@ -384,32 +400,10 @@ const GemstoneCard: React.FC<GemstoneCardProps> = ({
           <span className="text-[#686F76]">oklch({activeVals.oklch})</span>
         </div>
 
-        <div
-          className="flex items-center gap-1.5"
-          title={
-            activeVals.meetsAAOnPaper
-              ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-              : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-          }
-        >
-          <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] font-mono text-[10px] leading-none tabular-nums ${
-              activeVals.meetsAAOnPaper
-                ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
-                : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
-            }`}
-          >
-            {activeVals.meetsAAOnPaper ? (
-              <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
-            ) : (
-              <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
-            )}
-            <span>AA</span>
-          </span>
-          <span className="text-[#686F76] text-[11px] font-mono tabular-nums">
-            on Paper ({activeVals.ratioOnPaper.toFixed(1)})
-          </span>
-        </div>
+        <PaperContrastReadout
+          meetsAA={activeVals.meetsAAOnPaper}
+          ratio={activeVals.ratioOnPaper}
+        />
       </div>
     </article>
   );
@@ -457,7 +451,7 @@ export const GemstoneShowcase: React.FC<GemstoneShowcaseProps> = ({
   return (
     <section
       id="gemstones"
-      className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
+      className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
     >
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col gap-6 mb-8 sm:mb-10">
@@ -480,82 +474,37 @@ export const GemstoneShowcase: React.FC<GemstoneShowcaseProps> = ({
               {/* 5-Stop vs 3-Stop Shorthand Mode */}
               <div className="inline-flex items-center gap-2.5">
                 <span className="text-xs text-[#686F76] hidden sm:inline">Stops</span>
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-                  role="group"
-                  aria-label="Gemstone gradient stop density"
-                >
-                  {(
-                    [
-                      { id: 'full', label: '5-Stop Full' },
-                      { id: 'tailwind', label: 'from / via / to' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setRampMode(opt.id)}
-                      className={`px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                        rampMode === opt.id
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                          : 'text-[#54524E] hover:text-[#1F1E1C]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  options={RAMP_MODE_OPTIONS}
+                  value={rampMode}
+                  onChange={setRampMode}
+                  ariaLabel="Gemstone gradient stop density"
+                />
               </div>
 
               {/* Gradient Angle Selector */}
               <div className="inline-flex items-center gap-2.5">
                 <span className="text-xs text-[#686F76] hidden sm:inline">Angle</span>
-                <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-                  role="group"
-                  aria-label="Gemstone gradient angle"
-                >
-                  {ANGLE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.angle}
-                      type="button"
-                      onClick={() => setAngle(opt.angle)}
-                      className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                        angle === opt.angle
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                          : 'text-[#54524E] hover:text-[#1F1E1C]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  options={ANGLE_OPTIONS}
+                  value={angle}
+                  onChange={setAngle}
+                  ariaLabel="Gemstone gradient angle"
+                  mono
+                />
               </div>
             </div>
           </div>
 
           {/* Mineral Family Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-              role="group"
-              aria-label="Filter gemstones by mineral family"
-            >
-              {FILTER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilter(opt.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                    filter === opt.id
-                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                      : 'text-[#54524E] hover:text-[#1F1E1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              options={FILTER_OPTIONS}
+              value={filter}
+              onChange={setFilter}
+              ariaLabel="Filter gemstones by mineral family"
+              wrap
+            />
 
             <span className="text-xs text-[#686F76] font-mono tabular-nums">
               Showing {visibleGems.length} of {GEMSTONE_GRADIENTS.length} gemstones
@@ -566,13 +515,14 @@ export const GemstoneShowcase: React.FC<GemstoneShowcaseProps> = ({
         {/* 10-Gemstone Quick-Jump Index Strip */}
         <div className="mb-10 sm:mb-12">
           <div
-            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.09] shadow-[0_4px_16px_rgba(31,30,28,0.03)]"
             role="list"
             aria-label="Index of all 10 gemstone gradients"
           >
             {GEMSTONE_GRADIENTS.map((gem) => {
               const topInk = getReadableInk(gem.stops[0].hex);
               const bottomInk = getReadableInk(gem.stops[4].hex);
+              const isLightTop = topInk === '#1F1E1C';
 
               return (
                 <button
@@ -581,15 +531,23 @@ export const GemstoneShowcase: React.FC<GemstoneShowcaseProps> = ({
                   role="listitem"
                   onClick={() => handleJumpToGem(gem.id)}
                   style={{ background: buildGemstoneGradient(gem, 180, rampMode) }}
-                  className="group relative h-24 sm:h-28 p-3 flex flex-col justify-between text-left cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F3F1EC]"
+                  className={`group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+                    isLightTop
+                      ? 'focus-visible:ring-[#1F1E1C]/75'
+                      : 'focus-visible:ring-[#F3F1EC]/85'
+                  }`}
                   title={`Jump to ${gem.index}. ${gem.name}`}
                 >
-                  <span
+                  <div
                     style={{ color: topInk }}
-                    className="font-mono text-[10px] font-medium opacity-80 tabular-nums"
+                    className="flex items-center justify-between gap-1 font-mono text-[10px] font-medium opacity-80 tabular-nums"
                   >
-                    {gem.index}
-                  </span>
+                    <span>{gem.index}</span>
+                    <ArrowDownRight
+                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-150"
+                      aria-hidden="true"
+                    />
+                  </div>
                   <span
                     style={{ color: bottomInk }}
                     className="text-[11px] font-medium leading-tight truncate opacity-95 group-hover:underline underline-offset-2"

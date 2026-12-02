@@ -98,7 +98,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
   };
 
   return (
-    <section id="contrast" className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
+    <section id="contrast" className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
@@ -129,6 +129,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                 <button
                   key={preset.label}
                   type="button"
+                  aria-pressed={isCurrent}
                   onClick={() => {
                     onChangeBackground(preset.bg);
                     onChangeForeground(preset.fg);
@@ -136,7 +137,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                   className={`inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
                     isCurrent
                       ? 'bg-[#1F1E1C] text-[#F3F1EC] border-[#1F1E1C]'
-                      : 'bg-[#FAF9F6] text-[#54524E] border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/30 hover:text-[#1F1E1C]'
+                      : 'bg-[#FAF9F6] text-[#54524E] border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/30 hover:text-[#1F1E1C]'
                   }`}
                 >
                   <span
@@ -159,7 +160,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Controls Column */}
-          <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] p-6 sm:p-7 flex flex-col justify-between gap-7">
+          <div className="lg:col-span-5 rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.085] p-6 sm:p-7 flex flex-col justify-between gap-7">
             <div className="space-y-6">
               {/* Background Picker */}
               <div>
@@ -207,7 +208,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-3 grid grid-cols-10 gap-0.5 -mx-1"
+                  className="mt-3 grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-0.5 sm:-mx-1"
                   role="group"
                   aria-label="Background shade steps"
                 >
@@ -221,6 +222,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                       <button
                         key={s}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => onChangeBackground({ ...background, shade: s })}
                         className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
                           isSelected
@@ -246,10 +248,10 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                           )}
                         </span>
                         <span
-                          className={`font-mono text-[9px] tabular-nums leading-none ${
+                          className={`font-mono text-[10px] sm:text-[9px] tabular-nums leading-none ${
                             isSelected
                               ? 'text-[#1F1E1C] font-semibold'
-                              : 'text-[#888681] group-hover:text-[#1F1E1C]'
+                              : 'text-[#686F76] group-hover:text-[#1F1E1C]'
                           }`}
                         >
                           {s}
@@ -317,7 +319,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
 
                 {/* Direct 10-step shade scrubber */}
                 <div
-                  className="mt-3 grid grid-cols-10 gap-0.5 -mx-1"
+                  className="mt-3 grid grid-cols-5 sm:grid-cols-10 gap-1 sm:gap-0.5 sm:-mx-1"
                   role="group"
                   aria-label="Foreground shade steps"
                 >
@@ -331,6 +333,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                       <button
                         key={s}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => onChangeForeground({ ...foreground, shade: s })}
                         className={`group flex flex-col items-center gap-1 p-1 rounded-[7px] border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 ${
                           isSelected
@@ -356,10 +359,10 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
                           )}
                         </span>
                         <span
-                          className={`font-mono text-[9px] tabular-nums leading-none ${
+                          className={`font-mono text-[10px] sm:text-[9px] tabular-nums leading-none ${
                             isSelected
                               ? 'text-[#1F1E1C] font-semibold'
-                              : 'text-[#888681] group-hover:text-[#1F1E1C]'
+                              : 'text-[#686F76] group-hover:text-[#1F1E1C]'
                           }`}
                         >
                           {s}
@@ -420,7 +423,7 @@ export const ContrastLab: React.FC<ContrastLabProps> = ({
           {/* Live Specimen Preview */}
           <div
             style={{ backgroundColor: bgHex, color: fgHex }}
-            className="lg:col-span-7 rounded-xl border border-[#1F1E1C]/[0.10] p-8 sm:p-11 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
+            className="lg:col-span-7 rounded-xl border border-[#1F1E1C]/[0.085] p-8 sm:p-11 flex flex-col justify-between transition-colors duration-200 min-h-[380px]"
           >
             <div className="flex items-center justify-between text-xs opacity-80 font-mono tabular-nums">
               <span>

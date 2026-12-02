@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   ColorFamily,
   CopyFormat,
@@ -9,6 +9,7 @@ import {
   getReadableInk,
   getShadeValues,
 } from '../data/palette';
+import { PaperContrastReadout } from './DesignSystemUI';
 
 interface CompactMatrixProps {
   families: ColorFamily[];
@@ -105,7 +106,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.09] overflow-hidden">
+    <div className="rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.085] overflow-hidden">
       {/* Live Inspector Strip */}
       <div className="px-6 py-3.5 bg-[#F3F1EC]/70 border-b border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3 min-w-0">
@@ -118,11 +119,11 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
             <span className="font-serif text-sm text-[#1F1E1C]">
               {inspectedFamily.name} {inspectedStep}
             </span>
-            <span aria-hidden="true" className="text-[#888681]">
+            <span aria-hidden="true" className="text-[#686F76]">
               ·
             </span>
             <span className="text-[#686F76]">{inspectedFamily.role}</span>
-            <span aria-hidden="true" className="text-[#888681]">
+            <span aria-hidden="true" className="text-[#686F76]">
               ·
             </span>
             <span className="font-mono text-[#54524E] tabular-nums">{inspected.token}</span>
@@ -133,23 +134,11 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
           <span className="font-medium text-[#1F1E1C]">{inspected.hex}</span>
           <span>rgb({inspected.rgb})</span>
           <span>oklch({inspected.oklch})</span>
-          <span
-            className={`inline-flex items-center gap-1 font-medium ${
-              inspected.meetsAAOnPaper ? 'text-[#445941]' : 'text-[#888681]'
-            }`}
-            title={
-              inspected.meetsAAOnPaper
-                ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${inspected.ratioOnPaper.toFixed(2)}:1`
-                : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${inspected.ratioOnPaper.toFixed(2)}:1`
-            }
-          >
-            {inspected.meetsAAOnPaper ? (
-              <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
-            ) : (
-              <X className="w-3 h-3 stroke-[2.25]" aria-hidden="true" />
-            )}
-            <span>AA Paper</span>
-          </span>
+          <PaperContrastReadout
+            meetsAA={inspected.meetsAAOnPaper}
+            ratio={inspected.ratioOnPaper}
+            compact
+          />
           <span className="text-[#686F76]">
             Light {inspected.ratioOnLight.toFixed(1)} · Dark{' '}
             {inspected.ratioOnGraphite.toFixed(1)}

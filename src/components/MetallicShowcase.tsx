@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { ArrowDownRight, Check, Copy } from 'lucide-react';
 import {
   GradientAngle,
   METALLICS,
@@ -11,6 +11,7 @@ import {
   getMetallicStopValues,
 } from '../data/metallics';
 import { CopyFormat, getReadableInk } from '../data/palette';
+import { PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 
 interface MetallicShowcaseProps {
   copyFormat: CopyFormat;
@@ -19,10 +20,18 @@ interface MetallicShowcaseProps {
 
 type MetallicFilter = 'all' | 'lib-1' | 'lib-2' | MetallicGroup;
 
-const ANGLE_OPTIONS: { angle: GradientAngle; label: string }[] = [
-  { angle: 135, label: '135°' },
-  { angle: 90, label: '90°' },
-  { angle: 180, label: '180°' },
+const ANGLE_OPTIONS: { id: GradientAngle; label: string }[] = [
+  { id: 135, label: '135°' },
+  { id: 90, label: '90°' },
+  { id: 180, label: '180°' },
+];
+
+const FILTER_OPTIONS: { id: MetallicFilter; label: string }[] = [
+  { id: 'all', label: 'All (20)' },
+  { id: 'lib-1', label: 'Library I (10)' },
+  { id: 'lib-2', label: 'Library II (10)' },
+  { id: 'industrial', label: 'Industrial (11)' },
+  { id: 'warm', label: 'Precious & Patina (9)' },
 ];
 
 interface MetallicCardProps {
@@ -58,10 +67,16 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
   const activeVals = getMetallicStopValues(finish, activeStop);
   const gradientCss = buildMetallicGradient(finish, angle);
 
-  // Top-left is always over stop 0% (highlight) across 135°, 90°, and 180°
+  // Corner ink accurately computed for 135°, 90°, and 180° linear angles
   const topLeftInk = getReadableInk(finish.stops[0].hex);
-  // Bottom-right is always over stop 100% (shadow) across 135°, 90°, and 180°
   const bottomRightInk = getReadableInk(finish.stops[3].hex);
+  const bottomLeftHex =
+    angle === 90
+      ? finish.stops[0].hex
+      : angle === 180
+        ? finish.stops[3].hex
+        : finish.stops[2].hex;
+  const bottomLeftInk = getReadableInk(bottomLeftHex);
 
   const triggerCopy = (value: string, label: string, hex: string, key: string) => {
     onCopy(value, label, hex);
@@ -131,21 +146,21 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
       className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
-          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
+          : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
       }`}
     >
       {/* Metallic Specular Gradient Plate */}
       <div
         style={{ background: gradientCss }}
-        className="relative p-6 sm:p-7 min-h-[184px] flex flex-col justify-between border-b border-[#1F1E1C]/[0.08]"
+        className="relative p-6 sm:p-7 min-h-[196px] flex flex-col justify-between border-b border-[#1F1E1C]/[0.08]"
       >
         <div className="flex items-start justify-between gap-4">
           <div style={{ color: topLeftInk }} className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-75">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-80">
               <span className="font-mono tabular-nums">{finish.index}/20</span>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true">·</span>
               <span>Library {finish.library === 1 ? 'I' : 'II'}</span>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true">·</span>
               <span>{finish.finishType}</span>
             </div>
             <h3 className="mt-2 font-serif text-3xl font-normal tracking-tight leading-none">
@@ -163,7 +178,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
                 'gradient'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/78 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/12 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/80"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#1F1E1C]/80 hover:bg-[#1F1E1C]/92 text-[#F3F1EC] backdrop-blur-sm ring-1 ring-inset ring-white/14 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F1EC]/85"
           >
             {recentCopiedKey === 'gradient' ? (
               <>
@@ -173,21 +188,22 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Copy Gradient</span>
+                <span>Copy CSS</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="mt-8 flex items-end justify-between gap-4">
+        <div className="mt-9 flex items-end justify-between gap-4">
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FAF9F6]/85 backdrop-blur-sm text-[#1F1E1C] font-mono text-[11px] ring-1 ring-inset ring-[#1F1E1C]/10 tabular-nums"
+            style={{ color: bottomLeftInk }}
+            className="font-mono text-xs opacity-85 tabular-nums truncate"
           >
-            <span>0% → 33% → 67% → 100%</span>
+            0% → 33% → 67% → 100%
           </span>
           <span
             style={{ color: bottomRightInk }}
-            className="font-mono text-xs opacity-85 shrink-0 tabular-nums"
+            className="font-mono text-xs opacity-85 shrink-0 tabular-nums truncate"
           >
             {finish.token}
           </span>
@@ -237,7 +253,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
               >
                 <span
                   style={{ backgroundColor: stop.hex }}
-                  className={`relative w-full h-11 rounded-[7px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
+                  className={`relative w-full h-11 rounded-[5px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
                     isSelected
                       ? isDarkStop
                         ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
@@ -284,7 +300,7 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
                     </span>
                     <span
                       className={`text-[10px] hidden sm:inline truncate ${
-                        isSelected ? 'text-[#54524E]' : 'text-[#888681]'
+                        isSelected ? 'text-[#54524E]' : 'text-[#686F76]'
                       }`}
                     >
                       {stop.label}
@@ -320,32 +336,10 @@ const MetallicCard: React.FC<MetallicCardProps> = ({
           <span className="text-[#686F76]">oklch({activeVals.oklch})</span>
         </div>
 
-        <div
-          className="flex items-center gap-1.5"
-          title={
-            activeVals.meetsAAOnPaper
-              ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-              : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${activeVals.ratioOnPaper.toFixed(2)}:1`
-          }
-        >
-          <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] font-mono text-[10px] leading-none tabular-nums ${
-              activeVals.meetsAAOnPaper
-                ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
-                : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
-            }`}
-          >
-            {activeVals.meetsAAOnPaper ? (
-              <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
-            ) : (
-              <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
-            )}
-            <span>AA</span>
-          </span>
-          <span className="text-[#686F76] text-[11px] font-mono tabular-nums">
-            on Paper ({activeVals.ratioOnPaper.toFixed(1)})
-          </span>
-        </div>
+        <PaperContrastReadout
+          meetsAA={activeVals.meetsAAOnPaper}
+          ratio={activeVals.ratioOnPaper}
+        />
       </div>
     </article>
   );
@@ -394,7 +388,7 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
   return (
     <section
       id="metallics"
-      className="scroll-mt-20 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
+      className="scroll-mt-24 py-16 sm:py-24 border-t border-[#1F1E1C]/[0.08]"
     >
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col gap-6 mb-8 sm:mb-10">
@@ -416,59 +410,25 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
             {/* Gradient Angle Selector */}
             <div className="inline-flex items-center gap-2.5 self-start xl:self-auto">
               <span className="text-xs text-[#686F76] hidden sm:inline">Angle</span>
-              <div
-                className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-                role="group"
-                aria-label="Metallic gradient angle"
-              >
-                {ANGLE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.angle}
-                    type="button"
-                    onClick={() => setAngle(opt.angle)}
-                    className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                      angle === opt.angle
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                        : 'text-[#54524E] hover:text-[#1F1E1C]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                options={ANGLE_OPTIONS}
+                value={angle}
+                onChange={setAngle}
+                ariaLabel="Metallic gradient angle"
+                mono
+              />
             </div>
           </div>
 
           {/* Material & Library Filter Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
-              role="group"
-              aria-label="Filter metallic finishes"
-            >
-              {(
-                [
-                  { id: 'all', label: 'All (20)' },
-                  { id: 'lib-1', label: 'Library I (10)' },
-                  { id: 'lib-2', label: 'Library II (10)' },
-                  { id: 'industrial', label: 'Industrial (11)' },
-                  { id: 'warm', label: 'Precious & Patina (9)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFilter(opt.id)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
-                    filter === opt.id
-                      ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
-                      : 'text-[#54524E] hover:text-[#1F1E1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              options={FILTER_OPTIONS}
+              value={filter}
+              onChange={setFilter}
+              ariaLabel="Filter metallic finishes"
+              wrap
+            />
 
             <span className="text-xs text-[#686F76] font-mono tabular-nums">
               Showing {visibleMetallics.length} of {METALLICS.length} finishes
@@ -479,13 +439,14 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
         {/* 20-Metal Quick-Jump Specular Strip */}
         <div className="mb-10 sm:mb-12">
           <div
-            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
+            className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.09] shadow-[0_4px_16px_rgba(31,30,28,0.03)]"
             role="list"
             aria-label="Index of all 20 metallic gradient finishes"
           >
             {METALLICS.map((finish) => {
               const topInk = getReadableInk(finish.stops[0].hex);
               const bottomInk = getReadableInk(finish.stops[3].hex);
+              const isLightTop = topInk === '#1F1E1C';
 
               return (
                 <button
@@ -494,15 +455,24 @@ export const MetallicShowcase: React.FC<MetallicShowcaseProps> = ({
                   role="listitem"
                   onClick={() => handleJumpToMetal(finish.id)}
                   style={{ background: buildMetallicGradient(finish, 180) }}
-                  className="group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F3F1EC]"
+                  className={`group relative h-24 sm:h-28 p-2.5 sm:p-3 flex flex-col justify-between text-left cursor-pointer transition-opacity duration-150 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+                    isLightTop
+                      ? 'focus-visible:ring-[#1F1E1C]/75'
+                      : 'focus-visible:ring-[#F3F1EC]/85'
+                  }`}
                   title={`Jump to ${finish.index}. ${finish.name} (Library ${finish.library === 1 ? 'I' : 'II'})`}
                 >
                   <div
                     style={{ color: topInk }}
                     className="flex items-center justify-between gap-1 font-mono text-[10px] font-medium opacity-80 tabular-nums"
                   >
-                    <span>{finish.index}</span>
-                    <span className="opacity-70">{finish.library === 1 ? 'I' : 'II'}</span>
+                    <span>
+                      {finish.index} · {finish.library === 1 ? 'I' : 'II'}
+                    </span>
+                    <ArrowDownRight
+                      className="w-3 h-3 shrink-0 opacity-0 -translate-x-0.5 -translate-y-0.5 group-hover:opacity-80 group-hover:translate-x-0 group-hover:translate-y-0 transition-all duration-150"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div style={{ color: bottomInk }} className="min-w-0">
                     <div className="text-[11px] font-medium leading-tight truncate opacity-95 group-hover:underline underline-offset-2">

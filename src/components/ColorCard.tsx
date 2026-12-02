@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, RotateCcw, X } from 'lucide-react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
 import {
   ColorFamily,
   CopyFormat,
@@ -9,6 +9,7 @@ import {
   getReadableInk,
   getShadeValues,
 } from '../data/palette';
+import { PaperContrastReadout } from './DesignSystemUI';
 
 interface ColorCardProps {
   family: ColorFamily;
@@ -111,7 +112,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
-          : 'border-[#1F1E1C]/[0.08] hover:border-[#1F1E1C]/[0.15] hover:shadow-[0_8px_24px_rgba(31,30,28,0.035)]'
+          : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
       }`}
     >
       {/* Hero Swatch Plate */}
@@ -125,7 +126,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium opacity-75">
               <span className="font-mono tabular-nums">{family.index}</span>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true">·</span>
               <span>{family.role}</span>
               {!active.isMain && (
                 <>
@@ -387,35 +388,10 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       <div className="mt-auto px-6 sm:px-7 py-3.5 bg-[#F3F1EC]/65 border-t border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
           {/* Paper (#F3F1EC) WCAG 2.1 AA Indicator */}
-          <div
-            className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums"
-            title={
-              active.meetsAAOnPaper
-                ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${active.ratioOnPaper.toFixed(2)}:1`
-                : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${active.ratioOnPaper.toFixed(2)}:1 (4.5:1 required)`
-            }
-            aria-label={
-              active.meetsAAOnPaper
-                ? `Passes WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
-                : `Fails WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
-            }
-          >
-            <span
-              className={`inline-flex items-center gap-1 font-medium ${
-                active.meetsAAOnPaper ? 'text-[#445941]' : 'text-[#888681]'
-              }`}
-            >
-              {active.meetsAAOnPaper ? (
-                <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
-              ) : (
-                <X className="w-3 h-3 stroke-[2.25]" aria-hidden="true" />
-              )}
-              <span>AA</span>
-            </span>
-            <span className="text-[#686F76]">
-              on Paper ({active.ratioOnPaper.toFixed(1)})
-            </span>
-          </div>
+          <PaperContrastReadout
+            meetsAA={active.meetsAAOnPaper}
+            ratio={active.ratioOnPaper}
+          />
 
           <span className="h-3.5 w-px bg-[#1F1E1C]/10 hidden sm:inline-block" aria-hidden="true" />
 
