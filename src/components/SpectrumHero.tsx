@@ -71,12 +71,12 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
               <span>WCAG Verified</span>
               <span aria-hidden="true">·</span>
               <a
-                href="https://x.com/volkanakielle/status/2127090722142892328"
+                href="https://manthaa.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#3A4FD1] hover:underline underline-offset-4"
               >
-                Curated by @volkanakielle
+                Curated by Mantha
               </a>
             </div>
 
