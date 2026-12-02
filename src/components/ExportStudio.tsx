@@ -29,11 +29,15 @@ import {
   generateBlendsExportCode,
 } from '../data/blends';
 import {
+  GEMSTONE_GRADIENTS,
+  generateGemstonesExportCode,
+} from '../data/gemstones';
+import {
   TEXTURED_GRADIENTS,
   generateTexturedExportCode,
 } from '../data/texturedGradients';
 
-type ExportScope = 'all' | 'roles' | 'metallics' | 'skies' | 'textured' | 'blends';
+type ExportScope = 'all' | 'roles' | 'metallics' | 'skies' | 'textured' | 'blends' | 'gemstones';
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -126,6 +130,12 @@ function getFilename(format: ExportFormat, scope: ExportScope): string {
     if (format === 'json') return 'chroma-folio-blends-tailwind.json';
     const ext = format === 'ts' ? 'ts' : 'css';
     return `chroma-folio-blends-${format}.${ext}`;
+  }
+  if (scope === 'gemstones') {
+    if (format === 'figma') return 'chroma-folio-gemstones-figma.json';
+    if (format === 'json') return 'chroma-folio-gemstones-tailwind.json';
+    const ext = format === 'ts' ? 'ts' : 'css';
+    return `chroma-folio-gemstones-${format}.${ext}`;
   }
   const includeAllShades = scope === 'all';
   if (format === 'figma') {
@@ -378,6 +388,62 @@ function buildJsonOutline(
         id: 'blend-tw-bg',
         label: 'backgroundImage',
         meta: '11 grads',
+        lineIndex: bgImgLine,
+        indent: 0,
+      });
+    }
+    return nodes;
+  }
+
+  if (scope === 'gemstones') {
+    if (format === 'figma') {
+      const metaLine = findLine(/^\s{2}"\$metadata":/);
+      if (metaLine !== -1) {
+        nodes.push({ id: 'gem-meta', label: '$metadata', meta: 'info', lineIndex: metaLine, indent: 0 });
+      }
+      const rootLine = findLine(/^\s{2}"gemstones":/);
+      if (rootLine !== -1) {
+        nodes.push({ id: 'gem-root', label: 'gemstones', meta: '10 stones', lineIndex: rootLine, indent: 0 });
+        for (const g of GEMSTONE_GRADIENTS) {
+          const idx = findLine(new RegExp(`^\\s{4}"${g.slug}":`), rootLine);
+          if (idx !== -1) {
+            nodes.push({
+              id: `gem-${g.slug}`,
+              label: g.slug,
+              meta: '5 stops',
+              lineIndex: idx,
+              swatchHex: g.stops[2].hex,
+              indent: 1,
+            });
+          }
+        }
+      }
+      return nodes;
+    }
+
+    const colorsLine = findLine(/^\s{6}"colors":/);
+    if (colorsLine !== -1) {
+      nodes.push({ id: 'gem-tw-colors', label: 'colors', meta: '50 stops', lineIndex: colorsLine, indent: 0 });
+      for (const g of GEMSTONE_GRADIENTS) {
+        const idx = findLine(new RegExp(`^\\s{8}"gem-${g.slug}":`), colorsLine);
+        if (idx !== -1) {
+          nodes.push({
+            id: `gem-tw-${g.slug}`,
+            label: `gem-${g.slug}`,
+            meta: '0–100%',
+            lineIndex: idx,
+            swatchHex: g.stops[2].hex,
+            indent: 1,
+          });
+        }
+      }
+    }
+    const bgImgLine = findLine(/^\s{6}"backgroundImage":/);
+    if (bgImgLine !== -1) {
+      nodes.push({
+        id: 'gem-tw-bg',
+        label: 'backgroundImage',
+        meta: '10 grads',
         lineIndex: bgImgLine,
         indent: 0,
       });
@@ -709,6 +775,9 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     if (scope === 'blends') {
       return generateBlendsExportCode(format);
     }
+    if (scope === 'gemstones') {
+      return generateGemstonesExportCode(format);
+    }
     return generateExportCode(format, scope === 'all');
   }, [format, scope]);
 
@@ -759,17 +828,19 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
   const handleCopyCode = () => {
     const scopeLabel =
-      scope === 'blends'
-        ? '11 blends'
-        : scope === 'textured'
-          ? '20 textured'
-          : scope === 'skies'
-            ? '10 skies'
-            : scope === 'metallics'
-              ? '20 metallics'
-              : scope === 'all'
-                ? '100 shades'
-                : '10 roles';
+      scope === 'gemstones'
+        ? '10 gemstones'
+        : scope === 'blends'
+          ? '11 blends'
+          : scope === 'textured'
+            ? '20 textured'
+            : scope === 'skies'
+              ? '10 skies'
+              : scope === 'metallics'
+                ? '20 metallics'
+                : scope === 'all'
+                  ? '100 shades'
+                  : '10 roles';
     onCopy(code, `${activeMeta.label} (${scopeLabel})`, '#3A4FD1');
     setCopied(true);
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
@@ -809,7 +880,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <p className="text-xs font-medium text-[#686F76]">08 · Developer Handoff</p>
+            <p className="text-xs font-medium text-[#686F76]">09 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Token Export Studio
             </h2>
@@ -937,6 +1008,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   { id: 'skies', label: 'Skies (10)' },
                   { id: 'textured', label: 'Textured (20)' },
                   { id: 'blends', label: 'Blends (11)' },
+                  { id: 'gemstones', label: 'Gemstones (10)' },
                 ] as const
               ).map((opt) => (
                 <button
@@ -1155,17 +1227,19 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#888681]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {scope === 'blends'
-                  ? '11 ambient gradient blends · 44 color stops + CSS linear & mesh gradients'
-                  : scope === 'textured'
-                    ? '20 textured gradients · 100 five-stop values (0% → 100%) + CSS linear-gradients'
-                    : scope === 'skies'
-                      ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
-                      : scope === 'metallics'
-                        ? '20 metallic finishes · 80 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
-                        : scope === 'all'
-                          ? '10 color families · 100 shade stops (50–900) + semantic aliases'
-                          : '10 core semantic role anchors only'}
+                {scope === 'gemstones'
+                  ? '10 gemstone gradients · 50 five-stop values + from/via/to Tailwind shorthand'
+                  : scope === 'blends'
+                    ? '11 ambient gradient blends · 44 color stops + CSS linear & mesh gradients'
+                    : scope === 'textured'
+                      ? '20 textured gradients · 100 five-stop values (0% → 100%) + CSS linear-gradients'
+                      : scope === 'skies'
+                        ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
+                        : scope === 'metallics'
+                          ? '20 metallic finishes · 80 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
+                          : scope === 'all'
+                            ? '10 color families · 100 shade stops (50–900) + semantic aliases'
+                            : '10 core semantic role anchors only'}
               </span>
             </div>
             <span className="font-mono tabular-nums text-[#A3A19F]">

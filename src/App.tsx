@@ -9,6 +9,7 @@ import {
 import { CompactMatrix } from './components/CompactMatrix';
 import { ContrastLab, PairingSelection } from './components/ContrastLab';
 import { ExportStudio } from './components/ExportStudio';
+import { GemstoneShowcase } from './components/GemstoneShowcase';
 import { Header } from './components/Header';
 import { LivePreview } from './components/LivePreview';
 import { MetallicShowcase } from './components/MetallicShowcase';
@@ -304,6 +305,8 @@ export default function App() {
 
         <BlendShowcase copyFormat={copyFormat} onCopy={handleCopy} />
 
+        <GemstoneShowcase copyFormat={copyFormat} onCopy={handleCopy} />
+
         <ContrastLab
           background={contrastBg}
           foreground={contrastFg}
@@ -335,7 +338,7 @@ export default function App() {
               </a>
             </span>
             <span aria-hidden="true">·</span>
-            <span>Core scales, metallics, skies, textured &amp; ambient blends</span>
+            <span>Core scales, metallics, skies, textured, blends &amp; gemstones</span>
           </div>
 
           <a

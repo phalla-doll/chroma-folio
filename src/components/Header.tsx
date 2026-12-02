@@ -60,6 +60,12 @@ export const Header: React.FC<HeaderProps> = ({
             Blends
           </a>
           <a
+            href="#gemstones"
+            className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-[5px] hover:underline decoration-[#1F1E1C]/30"
+          >
+            Gems
+          </a>
+          <a
             href="#contrast"
             className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-[5px] hover:underline decoration-[#1F1E1C]/30"
           >
@@ -70,12 +76,6 @@ export const Header: React.FC<HeaderProps> = ({
             className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-[5px] hover:underline decoration-[#1F1E1C]/30"
           >
             Preview
-          </a>
-          <a
-            href="#export"
-            className="hover:text-[#1F1E1C] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-[5px] hover:underline decoration-[#1F1E1C]/30"
-          >
-            Export
           </a>
         </nav>
 
