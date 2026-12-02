@@ -98,7 +98,7 @@ export const LivePreview: React.FC = () => {
       role: isDark
         ? 'Paper 50 on Graphite'
         : surface === 'stone'
-          ? 'Graphite 800 on Stone'
+          ? 'Stone 900 on Stone'
           : 'Graphite 900 on Paper',
       swatch: theme.ink,
     },
