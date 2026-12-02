@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Grid2x2, LayoutGrid } from 'lucide-react';
+import { BlendShowcase } from './components/BlendShowcase';
 import { ColorCard } from './components/ColorCard';
 import {
   ColorVisionFilters,
@@ -301,6 +302,8 @@ export default function App() {
 
         <TexturedShowcase copyFormat={copyFormat} onCopy={handleCopy} />
 
+        <BlendShowcase copyFormat={copyFormat} onCopy={handleCopy} />
+
         <ContrastLab
           background={contrastBg}
           foreground={contrastFg}
@@ -332,7 +335,7 @@ export default function App() {
               </a>
             </span>
             <span aria-hidden="true">·</span>
-            <span>Core scales, metallic finishes, sky &amp; textured gradients</span>
+            <span>Core scales, metallics, skies, textured &amp; ambient blends</span>
           </div>
 
           <a

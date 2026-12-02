@@ -25,11 +25,15 @@ import {
   generateSkiesExportCode,
 } from '../data/skies';
 import {
+  GRADIENT_BLENDS,
+  generateBlendsExportCode,
+} from '../data/blends';
+import {
   TEXTURED_GRADIENTS,
   generateTexturedExportCode,
 } from '../data/texturedGradients';
 
-type ExportScope = 'all' | 'roles' | 'metallics' | 'skies' | 'textured';
+type ExportScope = 'all' | 'roles' | 'metallics' | 'skies' | 'textured' | 'blends';
 
 interface ExportStudioProps {
   onCopy: (value: string, label: string, hex: string) => void;
@@ -116,6 +120,12 @@ function getFilename(format: ExportFormat, scope: ExportScope): string {
     if (format === 'json') return 'chroma-folio-textured-tailwind.json';
     const ext = format === 'ts' ? 'ts' : 'css';
     return `chroma-folio-textured-${format}.${ext}`;
+  }
+  if (scope === 'blends') {
+    if (format === 'figma') return 'chroma-folio-blends-figma.json';
+    if (format === 'json') return 'chroma-folio-blends-tailwind.json';
+    const ext = format === 'ts' ? 'ts' : 'css';
+    return `chroma-folio-blends-${format}.${ext}`;
   }
   const includeAllShades = scope === 'all';
   if (format === 'figma') {
@@ -312,6 +322,62 @@ function buildJsonOutline(
         id: 'tex-tw-bg',
         label: 'backgroundImage',
         meta: '20 grads',
+        lineIndex: bgImgLine,
+        indent: 0,
+      });
+    }
+    return nodes;
+  }
+
+  if (scope === 'blends') {
+    if (format === 'figma') {
+      const metaLine = findLine(/^\s{2}"\$metadata":/);
+      if (metaLine !== -1) {
+        nodes.push({ id: 'blend-meta', label: '$metadata', meta: 'info', lineIndex: metaLine, indent: 0 });
+      }
+      const rootLine = findLine(/^\s{2}"blends":/);
+      if (rootLine !== -1) {
+        nodes.push({ id: 'blend-root', label: 'blends', meta: '11 blends', lineIndex: rootLine, indent: 0 });
+        for (const b of GRADIENT_BLENDS) {
+          const idx = findLine(new RegExp(`^\\s{4}"${b.slug}":`), rootLine);
+          if (idx !== -1) {
+            nodes.push({
+              id: `blend-${b.slug}`,
+              label: b.slug,
+              meta: '4 stops',
+              lineIndex: idx,
+              swatchHex: b.stops[1].hex,
+              indent: 1,
+            });
+          }
+        }
+      }
+      return nodes;
+    }
+
+    const colorsLine = findLine(/^\s{6}"colors":/);
+    if (colorsLine !== -1) {
+      nodes.push({ id: 'blend-tw-colors', label: 'colors', meta: '44 stops', lineIndex: colorsLine, indent: 0 });
+      for (const b of GRADIENT_BLENDS) {
+        const idx = findLine(new RegExp(`^\\s{8}"blend-${b.slug}":`), colorsLine);
+        if (idx !== -1) {
+          nodes.push({
+            id: `blend-tw-${b.slug}`,
+            label: `blend-${b.slug}`,
+            meta: '0–100%',
+            lineIndex: idx,
+            swatchHex: b.stops[1].hex,
+            indent: 1,
+          });
+        }
+      }
+    }
+    const bgImgLine = findLine(/^\s{6}"backgroundImage":/);
+    if (bgImgLine !== -1) {
+      nodes.push({
+        id: 'blend-tw-bg',
+        label: 'backgroundImage',
+        meta: '11 grads',
         lineIndex: bgImgLine,
         indent: 0,
       });
@@ -640,6 +706,9 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
     if (scope === 'textured') {
       return generateTexturedExportCode(format);
     }
+    if (scope === 'blends') {
+      return generateBlendsExportCode(format);
+    }
     return generateExportCode(format, scope === 'all');
   }, [format, scope]);
 
@@ -690,15 +759,17 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
 
   const handleCopyCode = () => {
     const scopeLabel =
-      scope === 'textured'
-        ? '20 textured'
-        : scope === 'skies'
-          ? '10 skies'
-          : scope === 'metallics'
-            ? '20 metallics'
-            : scope === 'all'
-              ? '100 shades'
-              : '10 roles';
+      scope === 'blends'
+        ? '11 blends'
+        : scope === 'textured'
+          ? '20 textured'
+          : scope === 'skies'
+            ? '10 skies'
+            : scope === 'metallics'
+              ? '20 metallics'
+              : scope === 'all'
+                ? '100 shades'
+                : '10 roles';
     onCopy(code, `${activeMeta.label} (${scopeLabel})`, '#3A4FD1');
     setCopied(true);
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
@@ -738,7 +809,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <p className="text-xs font-medium text-[#686F76]">07 · Developer Handoff</p>
+            <p className="text-xs font-medium text-[#686F76]">08 · Developer Handoff</p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-normal tracking-tight text-[#1F1E1C] [text-wrap:balance]">
               Token Export Studio
             </h2>
@@ -865,6 +936,7 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
                   { id: 'metallics', label: 'Metallics (20)' },
                   { id: 'skies', label: 'Skies (10)' },
                   { id: 'textured', label: 'Textured (20)' },
+                  { id: 'blends', label: 'Blends (11)' },
                 ] as const
               ).map((opt) => (
                 <button
@@ -1083,15 +1155,17 @@ export const ExportStudio: React.FC<ExportStudioProps> = ({ onCopy }) => {
           <div className="px-5 sm:px-6 py-3 bg-[#181715] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#888681]">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {scope === 'textured'
-                  ? '20 textured gradients · 100 five-stop values (0% → 100%) + CSS linear-gradients'
-                  : scope === 'skies'
-                    ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
-                    : scope === 'metallics'
-                      ? '20 metallic finishes · 80 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
-                      : scope === 'all'
-                        ? '10 color families · 100 shade stops (50–900) + semantic aliases'
-                        : '10 core semantic role anchors only'}
+                {scope === 'blends'
+                  ? '11 ambient gradient blends · 44 color stops + CSS linear & mesh gradients'
+                  : scope === 'textured'
+                    ? '20 textured gradients · 100 five-stop values (0% → 100%) + CSS linear-gradients'
+                    : scope === 'skies'
+                      ? '10 atmospheric sky gradients · 40 solar stops (04:58 → 23:30) + CSS linear-gradients'
+                      : scope === 'metallics'
+                        ? '20 metallic finishes · 80 gradient stops (0%, 33%, 67%, 100%) + CSS linear-gradients'
+                        : scope === 'all'
+                          ? '10 color families · 100 shade stops (50–900) + semantic aliases'
+                          : '10 core semantic role anchors only'}
               </span>
             </div>
             <span className="font-mono tabular-nums text-[#A3A19F]">
