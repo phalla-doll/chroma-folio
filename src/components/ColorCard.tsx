@@ -9,7 +9,7 @@ import {
   getReadableInk,
   getShadeValues,
 } from '../data/palette';
-import { PaperContrastReadout } from './DesignSystemUI';
+import { ActiveSelectionDot, getSwatchFrameClasses, PaperContrastReadout } from './DesignSystemUI';
 
 interface ColorCardProps {
   family: ColorFamily;
@@ -248,53 +248,27 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                 onFocus={() => setFocusedStep(step)}
                 onKeyDown={(e) => handleShadeKeyDown(e, index)}
                 onClick={() => handleSelectShade(step)}
-                className={`group flex flex-col items-center gap-1.5 p-1 rounded-[9px] border transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/65 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
-                  isSelected
-                    ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.14] shadow-[0_1px_4px_rgba(31,30,28,0.06)]'
-                    : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
-                }`}
+                className="group flex flex-col items-center gap-1.5 p-1 rounded-[9px] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/65 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6]"
                 title={`${family.name} ${step} — ${hex} (click or press Enter to select & copy)`}
               >
                 <span
                   style={{ backgroundColor: hex, color: cellInk }}
-                  className={`relative w-full h-11 rounded-[6px] flex items-center justify-center transition-shadow duration-150 ${
-                    isSelected
-                      ? isDarkCell
-                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
-                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.14)]'
-                      : isDarkCell
-                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.24)]'
-                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
-                  }`}
+                  className={getSwatchFrameClasses(isSelected, isDarkCell, 'rounded-[6px]')}
                 >
-                  {isSelected ? (
+                  {isMain && (
                     <span
-                      className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                        isDarkCell
-                          ? 'bg-white/20 text-[#F3F1EC]'
-                          : 'bg-[#1F1E1C]/12 text-[#1F1E1C]'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[2.75]" />
-                    </span>
-                  ) : isMain ? (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full opacity-90"
-                      style={{ backgroundColor: cellInk }}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  {isMain && isSelected && (
-                    <span
-                      className="absolute top-1 right-1 w-1 h-1 rounded-full opacity-80"
+                      className={
+                        isSelected
+                          ? 'absolute top-1 right-1 w-1 h-1 rounded-full opacity-80'
+                          : 'w-1.5 h-1.5 rounded-full opacity-90'
+                      }
                       style={{ backgroundColor: cellInk }}
                       aria-hidden="true"
                     />
                   )}
                 </span>
                 <span
-                  className={`font-mono text-[11px] tabular-nums leading-none transition-colors ${
+                  className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums leading-none transition-colors ${
                     isSelected
                       ? 'font-semibold text-[#1F1E1C]'
                       : isRampFocused && isFocusedTarget
@@ -302,6 +276,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
                         : 'text-[#686F76] group-hover:text-[#1F1E1C]'
                   }`}
                 >
+                  {isSelected && <ActiveSelectionDot />}
                   {step}
                 </span>
               </button>

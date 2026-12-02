@@ -11,7 +11,7 @@ import {
   formatTexturedStopCopy,
   getTexturedStopValues,
 } from '../data/texturedGradients';
-import { PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
+import { GradientStopTile, PaperContrastReadout, SegmentedControl } from './DesignSystemUI';
 import { TextureOverlay } from './TextureOverlay';
 
 interface TexturedShowcaseProps {
@@ -236,98 +236,27 @@ const TexturedCard: React.FC<TexturedCardProps> = ({
           {gradient.stops.map((stop, idx) => {
             const isSelected = stop.position === selectedPos;
             const isFocused = stop.position === focusedPos;
-            const stopInk = getReadableInk(stop.hex);
-            const isDarkStop = stopInk === '#F3F1EC';
+            const isDarkStop = getReadableInk(stop.hex) === '#F3F1EC';
 
             return (
-              <button
+              <GradientStopTile
                 key={stop.position}
-                ref={(el) => {
+                buttonRef={(el) => {
                   stopRefs.current[stop.position] = el;
                 }}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                aria-label={`${gradient.name} ${stop.position}%, ${stop.hex}`}
-                tabIndex={isFocused ? 0 : -1}
+                hex={stop.hex}
+                isSelected={isSelected}
+                isFocused={isFocused}
+                isDarkStop={isDarkStop}
+                compact
+                ariaLabel={`${gradient.name} ${stop.position}%, ${stop.hex}`}
+                title={`Copy ${gradient.name} ${stop.position}% (${stop.hex})`}
+                primaryLabel={`${stop.position}%`}
+                note={stop.note}
                 onFocus={() => setFocusedPos(stop.position)}
                 onKeyDown={(e) => handleStopKeyDown(e, idx, stop.position)}
                 onClick={() => handleSelectStop(stop.position)}
-                className={`group flex flex-col items-start gap-2 p-1 sm:p-1.5 rounded-[10px] border transition-all duration-150 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
-                  isSelected
-                    ? 'bg-[#F3F1EC] border-[#1F1E1C]/[0.14] shadow-[0_2px_6px_rgba(31,30,28,0.06)]'
-                    : 'bg-transparent border-transparent hover:bg-[#F3F1EC]/75 hover:border-[#1F1E1C]/[0.08]'
-                }`}
-                title={`Copy ${gradient.name} ${stop.position}% (${stop.hex})`}
-              >
-                <span
-                  style={{ backgroundColor: stop.hex }}
-                  className={`relative w-full h-11 rounded-[5px] flex items-center justify-center overflow-hidden transition-shadow duration-150 ${
-                    isSelected
-                      ? isDarkStop
-                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'
-                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.14)]'
-                      : isDarkStop
-                        ? 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.22)]'
-                        : 'shadow-[inset_0_0_0_1px_rgba(31,30,28,0.10)] group-hover:shadow-[inset_0_0_0_1.5px_rgba(31,30,28,0.24)]'
-                  }`}
-                >
-                  {isSelected ? (
-                    <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center backdrop-blur-[2px] ${
-                        isDarkStop
-                          ? 'bg-white/20 text-[#F3F1EC]'
-                          : 'bg-[#1F1E1C]/12 text-[#1F1E1C]'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Check className="w-3 h-3 stroke-[2.5]" />
-                    </span>
-                  ) : (
-                    <span
-                      className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 w-5 h-5 rounded-full flex items-center justify-center ${
-                        isDarkStop
-                          ? 'bg-white/15 text-[#F3F1EC]'
-                          : 'bg-[#1F1E1C]/10 text-[#1F1E1C]'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Copy className="w-2.5 h-2.5" />
-                    </span>
-                  )}
-                </span>
-                <div className="w-full min-w-0 px-0.5">
-                  <div className="flex items-center justify-between gap-1 font-mono text-[10px] sm:text-[11px] tabular-nums">
-                    <span
-                      className={
-                        isSelected
-                          ? 'font-semibold text-[#1F1E1C]'
-                          : 'text-[#54524E] group-hover:text-[#1F1E1C]'
-                      }
-                    >
-                      {stop.position}%
-                    </span>
-                    {stop.note && (
-                      <span
-                        className="text-[#686F76]"
-                        title={stop.note}
-                        aria-label={stop.note}
-                      >
-                        *
-                      </span>
-                    )}
-                  </div>
-                  <div
-                    className={`font-mono text-[10px] sm:text-[11px] tabular-nums truncate mt-0.5 transition-colors ${
-                      isSelected
-                        ? 'text-[#1F1E1C] font-medium'
-                        : 'text-[#686F76] group-hover:text-[#1F1E1C]'
-                    }`}
-                  >
-                    {stop.hex}
-                  </div>
-                </div>
-              </button>
+              />
             );
           })}
         </div>

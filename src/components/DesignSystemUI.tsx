@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 
 export interface SegmentedOption<T extends string | number> {
   id: T;
@@ -112,5 +112,153 @@ export const PaperContrastReadout: React.FC<PaperContrastReadoutProps> = ({
         {compact ? 'Paper' : `on Paper (${ratio.toFixed(1)})`}
       </span>
     </div>
+  );
+};
+
+/**
+ * Consistent swatch box border and Indigo selection ring shared across ColorCard
+ * and all gradient stop collections.
+ */
+export function getSwatchFrameClasses(
+  isSelected: boolean,
+  isDark: boolean,
+  radiusClass = 'rounded-[5px]',
+): string {
+  const edgeBorder = isDark ? 'border-white/10' : 'border-[#1F1E1C]/10';
+  const selectionRing = isSelected
+    ? 'ring-2 ring-[#3A4FD1] ring-offset-2 ring-offset-[#FAF9F6]'
+    : 'group-hover:ring-1 group-hover:ring-[#3A4FD1]/45';
+
+  return `relative w-full h-11 ${radiusClass} border ${edgeBorder} flex items-center justify-center transition-all duration-150 ${selectionRing}`;
+}
+
+/**
+ * Small Indigo indicator dot shown beside the active shade or stop label.
+ */
+export const ActiveSelectionDot: React.FC = () => (
+  <span
+    className="w-1.5 h-1.5 rounded-full bg-[#3A4FD1] shrink-0"
+    aria-hidden="true"
+  />
+);
+
+interface GradientStopTileProps {
+  buttonRef?: React.Ref<HTMLButtonElement>;
+  hex: string;
+  isSelected: boolean;
+  isFocused: boolean;
+  isDarkStop: boolean;
+  ariaLabel: string;
+  title: string;
+  primaryLabel: string;
+  secondaryLabel?: string;
+  note?: string;
+  compact?: boolean;
+  onFocus: () => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
+  onClick: () => void;
+}
+
+/**
+ * Interactive gradient stop button with unobstructed swatch, Indigo focus/selection
+ * ring, and active dot label readout.
+ */
+export const GradientStopTile: React.FC<GradientStopTileProps> = ({
+  buttonRef,
+  hex,
+  isSelected,
+  isFocused,
+  isDarkStop,
+  ariaLabel,
+  title,
+  primaryLabel,
+  secondaryLabel,
+  note,
+  compact = false,
+  onFocus,
+  onKeyDown,
+  onClick,
+}) => {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      role="radio"
+      aria-checked={isSelected}
+      aria-label={ariaLabel}
+      tabIndex={isFocused ? 0 : -1}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+      onClick={onClick}
+      className={`group flex flex-col items-start gap-2 rounded-[10px] transition-colors duration-150 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
+        compact ? 'p-1 sm:p-1.5' : 'p-1.5'
+      }`}
+      title={title}
+    >
+      <span
+        style={{ backgroundColor: hex }}
+        className={`${getSwatchFrameClasses(isSelected, isDarkStop)} overflow-hidden`}
+      >
+        {!isSelected && (
+          <span
+            className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 w-5 h-5 rounded-full flex items-center justify-center ${
+              isDarkStop
+                ? 'bg-white/15 text-[#F3F1EC]'
+                : 'bg-[#1F1E1C]/10 text-[#1F1E1C]'
+            }`}
+            aria-hidden="true"
+          >
+            <Copy className="w-2.5 h-2.5" />
+          </span>
+        )}
+      </span>
+
+      <div className="w-full min-w-0 px-0.5">
+        <div
+          className={`flex items-center justify-between gap-1 font-mono tabular-nums ${
+            compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'
+          }`}
+        >
+          <span
+            className={`inline-flex items-center gap-1 sm:gap-1.5 min-w-0 truncate ${
+              isSelected
+                ? 'font-semibold text-[#1F1E1C]'
+                : 'text-[#54524E] group-hover:text-[#1F1E1C]'
+            }`}
+          >
+            {isSelected && <ActiveSelectionDot />}
+            <span className="truncate">{primaryLabel}</span>
+          </span>
+
+          {secondaryLabel && (
+            <span
+              className={`text-[10px] hidden sm:inline truncate ${
+                isSelected ? 'text-[#3A4FD1] font-medium' : 'text-[#686F76]'
+              }`}
+            >
+              {secondaryLabel}
+            </span>
+          )}
+
+          {note && (
+            <span className="text-[#686F76]" title={note} aria-label={note}>
+              *
+            </span>
+          )}
+        </div>
+
+        <div
+          className={`font-mono tabular-nums truncate mt-0.5 transition-colors ${
+            compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'
+          } ${
+            isSelected
+              ? 'text-[#1F1E1C] font-medium'
+              : 'text-[#686F76] group-hover:text-[#1F1E1C]'
+          }`}
+        >
+          {hex}
+        </div>
+      </div>
+    </button>
   );
 };
