@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ArrowDownRight, Copy } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, Check, Copy } from 'lucide-react';
 import {
   ColorFamily,
   CopyFormat,
@@ -21,15 +21,29 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   onSelectFamily,
 }) => {
   const [hoveredId, setHoveredId] = useState<string>(PALETTE[4].id); // Default spotlight: Indigo
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const bandRefs = useRef<Partial<Record<string, HTMLDivElement | null>>>({});
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const activeFamily: ColorFamily =
     PALETTE.find((c) => c.id === hoveredId) ?? PALETTE[0];
+  const isCopied = copiedId === activeFamily.id;
 
   const handleBandCopy = (e: React.MouseEvent, family: ColorFamily) => {
     e.stopPropagation();
     const val = formatCopyValue(family, family.mainShade, copyFormat);
     onCopy(val, `${family.name} ${family.mainShade}`, family.mainHex);
+    setCopiedId(family.id);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedId((prev) => (prev === family.id ? null : prev));
+    }, 1400);
   };
 
   const handleBandKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, index: number, familyId: string) => {
@@ -126,11 +140,27 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handleBandCopy(e, activeFamily)}
-                  className="p-2.5 rounded-lg border border-[#1F1E1C]/[0.09] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C]/[0.20] hover:bg-[#FAF9F6] hover:shadow-[0_2px_6px_rgba(31,30,28,0.05)] transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
-                  aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
-                  title={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
+                  className={`p-2.5 rounded-lg border bg-[#FAF9F6] transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
+                    isCopied
+                      ? 'border-[#445941]/35 text-[#2E482C] shadow-[0_2px_6px_rgba(31,30,28,0.05)]'
+                      : 'border-[#1F1E1C]/[0.09] text-[#1F1E1C] hover:border-[#1F1E1C]/[0.20] hover:bg-[#FAF9F6] hover:shadow-[0_2px_6px_rgba(31,30,28,0.05)]'
+                  }`}
+                  aria-label={
+                    isCopied
+                      ? `Copied ${activeFamily.name} ${activeFamily.mainShade}`
+                      : `Copy ${activeFamily.name} ${activeFamily.mainShade}`
+                  }
+                  title={
+                    isCopied
+                      ? `Copied ${activeFamily.name} ${activeFamily.mainShade}`
+                      : `Copy ${activeFamily.name} ${activeFamily.mainShade}`
+                  }
                 >
-                  <Copy className="w-4 h-4" />
+                  {isCopied ? (
+                    <Check className="w-4 h-4 stroke-[2.25] text-[#445941]" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
 
