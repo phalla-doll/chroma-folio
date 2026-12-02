@@ -111,7 +111,7 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
       <div className="px-6 py-3.5 bg-[#F3F1EC]/70 border-b border-[#1F1E1C]/[0.07] flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3 min-w-0">
           <span
-            className="w-5 h-5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15 shrink-0 transition-colors duration-100"
+            className="w-5 h-5 rounded-full ring-1 ring-inset ring-[#1F1E1C]/15 shrink-0 transition-colors duration-[var(--duration-micro)]"
             style={{ backgroundColor: inspected.hex }}
             aria-hidden="true"
           />

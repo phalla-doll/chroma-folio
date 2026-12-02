@@ -123,7 +123,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
   return (
     <article
       id={`swatch-${family.id}`}
-      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-200 overflow-hidden flex flex-col ${
+      className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-[border-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
           : 'border-[#1F1E1C]/[0.085] hover:border-[#1F1E1C]/[0.16] hover:shadow-[0_8px_24px_rgba(31,30,28,0.04)]'
@@ -132,7 +132,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       {/* Hero Swatch Plate */}
       <div
         style={{ backgroundColor: active.hex, color: heroInk }}
-        className={`relative p-6 sm:p-7 min-h-[204px] flex flex-col justify-between transition-colors duration-200 border-b ${
+        className={`relative p-6 sm:p-7 min-h-[204px] flex flex-col justify-between transition-colors duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] border-b ${
           isLightSwatch ? 'border-[#1F1E1C]/[0.08]' : 'border-black/10'
         }`}
       >
@@ -379,7 +379,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
           <div className="t-collapse-inner bg-[#EFEBE2]/60">
             <div
               data-open={activeNote ? 'true' : 'false'}
-              style={{ '--panel-translate-y': '8px' } as React.CSSProperties}
+              style={{ '--panel-translate-y': 'var(--distance-base)' } as React.CSSProperties}
               className="t-panel-slide px-6 sm:px-7 py-2.5 text-[11px] text-[#54524E]"
             >
               Archival note: {activeNote ?? lastNoteRef.current}
