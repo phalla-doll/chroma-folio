@@ -111,7 +111,7 @@ export const ColorCard: React.FC<ColorCardProps> = ({
       className={`scroll-mt-32 rounded-xl bg-[#FAF9F6] border transition-all duration-200 overflow-hidden flex flex-col ${
         isHighlighted
           ? 'border-[#3A4FD1]/65 ring-4 ring-[#3A4FD1]/12'
-          : 'border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.16]'
+          : 'border-[#1F1E1C]/[0.08] hover:border-[#1F1E1C]/[0.15] hover:shadow-[0_8px_24px_rgba(31,30,28,0.035)]'
       }`}
     >
       {/* Hero Swatch Plate */}
@@ -388,33 +388,31 @@ export const ColorCard: React.FC<ColorCardProps> = ({
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
           {/* Paper (#F3F1EC) WCAG 2.1 AA Indicator */}
           <div
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums"
             title={
               active.meetsAAOnPaper
                 ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${active.ratioOnPaper.toFixed(2)}:1`
                 : `Does not meet WCAG 2.1 AA on Paper (#F3F1EC) — ${active.ratioOnPaper.toFixed(2)}:1 (4.5:1 required)`
             }
+            aria-label={
+              active.meetsAAOnPaper
+                ? `Passes WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
+                : `Fails WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
+            }
           >
             <span
-              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] font-mono text-[10px] leading-none tabular-nums ${
-                active.meetsAAOnPaper
-                  ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
-                  : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
+              className={`inline-flex items-center gap-1 font-medium ${
+                active.meetsAAOnPaper ? 'text-[#445941]' : 'text-[#888681]'
               }`}
-              aria-label={
-                active.meetsAAOnPaper
-                  ? `Passes WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
-                  : `Fails WCAG 2.1 AA on Paper (${active.ratioOnPaper.toFixed(1)} to 1)`
-              }
             >
               {active.meetsAAOnPaper ? (
-                <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+                <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
               ) : (
-                <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
+                <X className="w-3 h-3 stroke-[2.25]" aria-hidden="true" />
               )}
               <span>AA</span>
             </span>
-            <span className="text-[#686F76] text-[11px] font-mono tabular-nums">
+            <span className="text-[#686F76]">
               on Paper ({active.ratioOnPaper.toFixed(1)})
             </span>
           </div>

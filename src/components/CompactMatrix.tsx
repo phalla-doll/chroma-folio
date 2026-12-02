@@ -134,10 +134,8 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
           <span>rgb({inspected.rgb})</span>
           <span>oklch({inspected.oklch})</span>
           <span
-            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] text-[10px] leading-none ${
-              inspected.meetsAAOnPaper
-                ? 'bg-[#DEF2DB] text-[#2E482C] font-semibold ring-1 ring-inset ring-[#6E8A6A]/35'
-                : 'bg-[#FAF9F6] text-[#888681] font-medium ring-1 ring-inset ring-[#1F1E1C]/12'
+            className={`inline-flex items-center gap-1 font-medium ${
+              inspected.meetsAAOnPaper ? 'text-[#445941]' : 'text-[#888681]'
             }`}
             title={
               inspected.meetsAAOnPaper
@@ -146,11 +144,11 @@ export const CompactMatrix: React.FC<CompactMatrixProps> = ({
             }
           >
             {inspected.meetsAAOnPaper ? (
-              <Check className="w-2.5 h-2.5 stroke-[2.5]" aria-hidden="true" />
+              <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
             ) : (
-              <X className="w-2.5 h-2.5 stroke-[2.25]" aria-hidden="true" />
+              <X className="w-3 h-3 stroke-[2.25]" aria-hidden="true" />
             )}
-            <span>AA</span>
+            <span>AA Paper</span>
           </span>
           <span className="text-[#686F76]">
             Light {inspected.ratioOnLight.toFixed(1)} · Dark{' '}

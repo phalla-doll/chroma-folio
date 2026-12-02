@@ -13,6 +13,7 @@ import { LivePreview } from './components/LivePreview';
 import { MetallicShowcase } from './components/MetallicShowcase';
 import { SkyShowcase } from './components/SkyShowcase';
 import { SpectrumHero } from './components/SpectrumHero';
+import { TexturedShowcase } from './components/TexturedShowcase';
 import { ColorGroup, CopyFormat, PALETTE, ShadeStep } from './data/palette';
 import { ColorVisionMode } from './utils/colorVision';
 
@@ -184,7 +185,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 {/* Role Filter Tabs */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
                   role="group"
                   aria-label="Filter color group"
                 >
@@ -199,9 +200,9 @@ export default function App() {
                       key={opt.id}
                       type="button"
                       onClick={() => setFilter(opt.id)}
-                      className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                      className={`px-3.5 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                         filter === opt.id
-                          ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                          ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
                           : 'text-[#54524E] hover:text-[#1F1E1C]'
                       }`}
                     >
@@ -214,7 +215,7 @@ export default function App() {
                 <div className="inline-flex items-center gap-2.5">
                   <span className="text-xs text-[#686F76] hidden sm:inline">Copy as</span>
                   <div
-                    className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                    className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
                     role="group"
                     aria-label="Copy format"
                   >
@@ -223,9 +224,9 @@ export default function App() {
                         key={fmt.id}
                         type="button"
                         onClick={() => setCopyFormat(fmt.id)}
-                        className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                        className={`px-3 py-2 text-xs font-mono font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                           copyFormat === fmt.id
-                            ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                            ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
                             : 'text-[#54524E] hover:text-[#1F1E1C]'
                         }`}
                       >
@@ -237,16 +238,16 @@ export default function App() {
 
                 {/* View Mode Toggle */}
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#E9E5DC]/75 border border-[#1F1E1C]/[0.06]"
+                  className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#EAE6DD]/65 border border-[#1F1E1C]/[0.055]"
                   role="group"
                   aria-label="Gallery view mode"
                 >
                   <button
                     type="button"
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'cards'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
                     }`}
                     aria-label="Specimen cards view"
@@ -257,9 +258,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setViewMode('matrix')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 ${
                       viewMode === 'matrix'
-                        ? 'bg-[#FAF9F6] text-[#1F1E1C] ring-1 ring-[#1F1E1C]/[0.07] shadow-[0_1px_2px_rgba(31,30,28,0.05)]'
+                        ? 'bg-[#FAF9F6] text-[#1F1E1C] shadow-[0_1px_2px_rgba(31,30,28,0.06),0_0_0_1px_rgba(31,30,28,0.05)]'
                         : 'text-[#54524E] hover:text-[#1F1E1C]'
                     }`}
                     aria-label="Compact matrix view"
@@ -298,6 +299,8 @@ export default function App() {
 
         <SkyShowcase copyFormat={copyFormat} onCopy={handleCopy} />
 
+        <TexturedShowcase copyFormat={copyFormat} onCopy={handleCopy} />
+
         <ContrastLab
           background={contrastBg}
           foreground={contrastFg}
@@ -312,24 +315,24 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#1F1E1C]/[0.08] py-12">
+      <footer className="border-t border-[#1F1E1C]/[0.07] py-12">
         <div className="max-w-[1280px] mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#686F76]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="font-serif text-sm text-[#1F1E1C]">Chroma Folio</span>
             <span aria-hidden="true">·</span>
             <span>
-              Palette sourced from{' '}
+              Core palette sourced from{' '}
               <a
                 href="https://x.com/volkanakielle/status/2127090722142892328"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1F1E1C] hover:text-[#3A4FD1] underline underline-offset-4"
+                className="text-[#1F1E1C] hover:text-[#3A4FD1] underline underline-offset-4 decoration-[#1F1E1C]/25"
               >
                 @volkanakielle
               </a>
             </span>
             <span aria-hidden="true">·</span>
-            <span>OCR-corrected dark stops noted inline</span>
+            <span>Core scales, metallic finishes, sky &amp; textured gradients</span>
           </div>
 
           <a
@@ -349,9 +352,9 @@ export default function App() {
         }`}
       >
         {toast && (
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] ring-1 ring-white/[0.10] shadow-lg max-w-sm">
+          <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#1F1E1C] text-[#F3F1EC] ring-1 ring-white/[0.09] shadow-[0_12px_30px_rgba(31,30,28,0.18)] max-w-sm">
             <span
-              className="w-4 h-4 rounded-full ring-1 ring-inset ring-white/25 shrink-0"
+              className="w-3.5 h-3.5 rounded-full ring-1 ring-inset ring-white/25 shrink-0"
               style={{ backgroundColor: toast.hex }}
               aria-hidden="true"
             />

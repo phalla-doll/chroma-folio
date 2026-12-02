@@ -91,24 +91,16 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Color vision simulation: ${activeOption.label}`}
-        className={`inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
+        className={`h-9 inline-flex items-center gap-2 px-2.5 sm:px-3 text-[13px] font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC] ${
           isSimulating
-            ? 'bg-[#3A4FD1]/10 text-[#1F1E1C] border-[#3A4FD1]/35 hover:bg-[#3A4FD1]/15'
-            : 'bg-[#FAF9F6] text-[#1F1E1C] border-[#1F1E1C]/[0.10] hover:border-[#1F1E1C]/[0.24] hover:bg-[#EFEBE2]/60'
+            ? 'bg-[#3A4FD1]/[0.08] text-[#1F1E1C] border-[#3A4FD1]/30 hover:bg-[#3A4FD1]/[0.12]'
+            : 'bg-[#FAF9F6]/85 text-[#1F1E1C] border-[#1F1E1C]/[0.09] hover:border-[#1F1E1C]/[0.20] hover:bg-[#FAF9F6]'
         }`}
       >
-        <span className="relative flex items-center justify-center shrink-0">
-          <Eye
-            className={`w-4 h-4 ${isSimulating ? 'text-[#3A4FD1]' : 'text-[#54524E]'}`}
-            aria-hidden="true"
-          />
-          {isSimulating && (
-            <span
-              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#3A4FD1]"
-              aria-hidden="true"
-            />
-          )}
-        </span>
+        <Eye
+          className={`w-3.5 h-3.5 shrink-0 ${isSimulating ? 'text-[#3A4FD1]' : 'text-[#54524E]'}`}
+          aria-hidden="true"
+        />
         <span className="hidden sm:inline">
           {isSimulating ? activeOption.shortLabel : 'Vision'}
         </span>
@@ -124,7 +116,7 @@ export const VisionModeToggle: React.FC<VisionModeToggleProps> = ({
         <div
           role="menu"
           aria-label="Simulate color vision deficiency"
-          className="absolute right-0 mt-2 w-[min(320px,calc(100vw-2rem))] sm:w-[344px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.11] shadow-[0_14px_36px_rgba(31,30,28,0.12)] p-1.5 z-50"
+          className="absolute right-0 mt-2 w-[min(320px,calc(100vw-2rem))] sm:w-[344px] rounded-xl bg-[#FAF9F6] border border-[#1F1E1C]/[0.10] shadow-[0_12px_32px_rgba(31,30,28,0.09)] p-1.5 z-50"
         >
           <div className="px-3 py-2 border-b border-[#1F1E1C]/[0.07] mb-1 flex items-center justify-between gap-2">
             <div>
@@ -254,9 +246,9 @@ export const VisionSimulationBar: React.FC<VisionSimulationBarProps> = ({
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
         {/* Left: Active simulation description */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              isComparingOriginal ? 'bg-[#888681]' : 'bg-[#3A4FD1]'
+          <Eye
+            className={`w-3.5 h-3.5 shrink-0 ${
+              isComparingOriginal ? 'text-[#888681]' : 'text-[#3A4FD1]'
             }`}
             aria-hidden="true"
           />

@@ -59,7 +59,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
   };
 
   return (
-    <section id="top" className="pt-12 pb-14 sm:pt-16 sm:pb-18 border-b border-[#1F1E1C]/[0.08]">
+    <section id="top" className="pt-12 pb-14 sm:pt-16 sm:pb-20 border-b border-[#1F1E1C]/[0.07]">
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
@@ -126,7 +126,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handleBandCopy(e, activeFamily)}
-                  className="p-2.5 rounded-lg border border-[#1F1E1C]/[0.10] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C]/30 transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
+                  className="p-2.5 rounded-lg border border-[#1F1E1C]/[0.09] bg-[#FAF9F6] text-[#1F1E1C] hover:border-[#1F1E1C]/[0.20] hover:bg-[#FAF9F6] hover:shadow-[0_2px_6px_rgba(31,30,28,0.05)] transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F1EC]"
                   aria-label={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
                   title={`Copy ${activeFamily.name} ${activeFamily.mainShade}`}
                 >
@@ -154,7 +154,7 @@ export const SpectrumHero: React.FC<SpectrumHeroProps> = ({
         {/* Interactive 10-band architectural spectrum ribbon */}
         <div className="mt-12 sm:mt-14">
           <div
-            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.08] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.10]"
+            className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-px bg-[#1F1E1C]/[0.07] rounded-xl overflow-hidden border border-[#1F1E1C]/[0.09] shadow-[0_6px_20px_rgba(31,30,28,0.035)]"
             role="listbox"
             aria-label="Ten core palette colors. Use arrow keys to browse and Enter to jump to a specimen card."
           >
