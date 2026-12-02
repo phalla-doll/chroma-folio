@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, Copy, X } from 'lucide-react';
+import { NumberPopIn } from './TransitionPrimitives';
 
 export interface SegmentedOption<T extends string | number> {
   id: T;
@@ -50,7 +51,7 @@ export function SegmentedControl<T extends string | number>({
             aria-pressed={isActive}
             aria-label={opt.ariaLabel}
             onClick={() => onChange(opt.id)}
-            className={`inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/50 ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] font-medium transition-[color,background-color,box-shadow] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/50 ${
               compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
             } ${mono ? 'font-mono tabular-nums' : ''} ${
               isActive
@@ -71,6 +72,7 @@ interface PaperContrastReadoutProps {
   meetsAA: boolean;
   ratio: number;
   compact?: boolean;
+  animateRatio?: boolean;
 }
 
 /**
@@ -81,6 +83,7 @@ export const PaperContrastReadout: React.FC<PaperContrastReadoutProps> = ({
   meetsAA,
   ratio,
   compact = false,
+  animateRatio = true,
 }) => {
   const title = meetsAA
     ? `Meets WCAG 2.1 AA on Paper (#F3F1EC) — ${ratio.toFixed(2)}:1`
@@ -89,6 +92,8 @@ export const PaperContrastReadout: React.FC<PaperContrastReadoutProps> = ({
   const ariaLabel = meetsAA
     ? `Passes WCAG 2.1 AA on Paper (${ratio.toFixed(1)} to 1)`
     : `Fails WCAG 2.1 AA on Paper (${ratio.toFixed(1)} to 1)`;
+
+  const formattedRatio = ratio.toFixed(1);
 
   return (
     <div
@@ -109,7 +114,13 @@ export const PaperContrastReadout: React.FC<PaperContrastReadoutProps> = ({
         <span>AA</span>
       </span>
       <span className="text-[#686F76]">
-        {compact ? 'Paper' : `on Paper (${ratio.toFixed(1)})`}
+        {compact ? (
+          'Paper'
+        ) : (
+          <>
+            on Paper ({animateRatio ? <NumberPopIn value={formattedRatio} /> : formattedRatio})
+          </>
+        )}
       </span>
     </div>
   );
@@ -129,7 +140,7 @@ export function getSwatchFrameClasses(
     ? 'ring-2 ring-[#3A4FD1] ring-offset-2 ring-offset-[#FAF9F6]'
     : 'group-hover:ring-1 group-hover:ring-[#3A4FD1]/45';
 
-  return `relative w-full h-11 ${radiusClass} border ${edgeBorder} flex items-center justify-center transition-all duration-150 ${selectionRing}`;
+  return `relative w-full h-11 ${radiusClass} border ${edgeBorder} flex items-center justify-center transition-[border-color,box-shadow] duration-150 ${selectionRing}`;
 }
 
 /**
@@ -154,6 +165,8 @@ interface GradientStopTileProps {
   secondaryLabel?: string;
   note?: string;
   compact?: boolean;
+  className?: string;
+  onMouseEnter?: () => void;
   onFocus: () => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
   onClick: () => void;
@@ -175,6 +188,8 @@ export const GradientStopTile: React.FC<GradientStopTileProps> = ({
   secondaryLabel,
   note,
   compact = false,
+  className = '',
+  onMouseEnter,
   onFocus,
   onKeyDown,
   onClick,
@@ -187,12 +202,13 @@ export const GradientStopTile: React.FC<GradientStopTileProps> = ({
       aria-checked={isSelected}
       aria-label={ariaLabel}
       tabIndex={isFocused ? 0 : -1}
+      onMouseEnter={onMouseEnter}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
       onClick={onClick}
       className={`group flex flex-col items-start gap-2 rounded-[10px] transition-colors duration-150 cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3A4FD1]/60 focus-visible:ring-offset-1 focus-visible:ring-offset-[#FAF9F6] ${
         compact ? 'p-1 sm:p-1.5' : 'p-1.5'
-      }`}
+      } ${className}`}
       title={title}
     >
       <span
