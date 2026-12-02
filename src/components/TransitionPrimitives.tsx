@@ -94,7 +94,7 @@ export const TextSwap: React.FC<TextSwapProps> = ({ text, className = '' }) => {
       timerRef.current = null;
     }
 
-    const dur = readCssMs('--text-swap-dur', 200, el);
+    const dur = readCssMs('--text-swap-dur', 150, el);
     el.classList.remove('is-enter-start');
     el.classList.add('is-exit');
 
@@ -298,12 +298,17 @@ export function useAvatarGroupHover<T extends HTMLElement = HTMLDivElement>() {
     const lift = readCssNum('--avatar-lift', -4, root);
     const falloff = readCssNum('--avatar-falloff', 0.45, root);
     const scale = readCssNum('--avatar-scale', 1.05, root);
+    const dur =
+      phase === 'out'
+        ? readCssString('--avatar-dur-out', '350ms', root)
+        : readCssString('--avatar-dur', '250ms', root);
     const tf =
       phase === 'out'
         ? readCssString('--avatar-ease-out', 'cubic-bezier(0.34, 3.85, 0.64, 1)', root)
         : readCssString('--avatar-ease-in', 'cubic-bezier(0.22, 1, 0.36, 1)', root);
 
     root.querySelectorAll<HTMLElement>('.t-avatar').forEach((el, i) => {
+      el.style.transitionDuration = dur;
       el.style.transitionTimingFunction = tf;
       if (activeIdx === null) {
         el.style.setProperty('--shift', '0px');
